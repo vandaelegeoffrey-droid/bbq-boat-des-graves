@@ -6,7 +6,7 @@
     projectId: "lac-de-podensac",
     appId: "1:467517432972:web:8c073b85fbf3ee2ab9c7a9",
   };
-  const PECHE_ADMIN = 'https://jovdl.github.io/lac-de-podensac/admin.html';
+  const PECHE_ADMIN = 'https://vandaelegeoffrey-droid.github.io/lac-de-podensac/admin.html';
 
   const ACTIVITES = {
     peche:      { nom: 'Pêche',       couleur: '#1f6f8b' },
