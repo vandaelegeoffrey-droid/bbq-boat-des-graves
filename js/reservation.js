@@ -9,7 +9,7 @@
     'demi-soir': 'Demi-journée · 16 h – 20 h',
     'journee': 'Journée · 9 h – 17 h',
   };
-  const OUVERTURE = '2027-04-01';
+  const OUVERTURE = '2027-03-01';
 
   const el = id => document.getElementById(id);
   const form = el('boat-booking-form');
