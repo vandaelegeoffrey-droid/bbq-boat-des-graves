@@ -7,6 +7,12 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending';
       allow read, update, delete: if request.auth != null;
     }
+    // Occupation des bateaux (date, bateau, formule, sans aucune donnée client) :
+    // lisible par tous pour afficher les créneaux pris, écrite seulement par la page de gestion.
+    match /occupation/{id} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
     // Le site vérifie un code partenaire précis, sans pouvoir lister les partenaires.
     match /partenaires/{code} {
       allow get: if true;

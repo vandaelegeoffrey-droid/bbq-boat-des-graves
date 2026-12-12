@@ -40,6 +40,34 @@
   let enCours = null;
   let arretEcoute = null;
   let dejaOuvert = false;
+  let arretOccupation = null;
+  let occupation = null;
+  let chargees = false;
+  let synchroEnCours = false;
+
+  // Tient à jour la collection publique « occupation » : une entrée (date, bateau, formule)
+  // par réservation confirmée, sans aucune donnée client. Le formulaire public s'en sert
+  // pour afficher en rouge les créneaux déjà pris.
+  async function synchroniserOccupation() {
+    if (!occupation || !chargees || synchroEnCours) return;
+    const voulu = new Map();
+    reservations.forEach(r => {
+      if (r.status === 'confirmed' && r.date && FORMULES[r.formule]) {
+        voulu.set(r.id, { date: r.date, formule: r.formule, bateau: BATEAUX[r.bateau] ? r.bateau : 'indifferent' });
+      }
+    });
+    const lot = db.batch();
+    let n = 0;
+    voulu.forEach((v, id) => {
+      const o = occupation.get(id);
+      if (!o || o.date !== v.date || o.formule !== v.formule || o.bateau !== v.bateau) { lot.set(db.collection('occupation').doc(id), v); n++; }
+    });
+    occupation.forEach((_, id) => { if (!voulu.has(id)) { lot.delete(db.collection('occupation').doc(id)); n++; } });
+    if (!n) return;
+    synchroEnCours = true;
+    try { await lot.commit(); } catch (err) { toast('Mise à jour du planning public impossible : ' + err.message); }
+    finally { synchroEnCours = false; }
+  }
 
   function debutSemaine(d) {
     const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -73,10 +101,17 @@
     el('login').hidden = !!user;
     el('app').hidden = !user;
     if (arretEcoute) { arretEcoute(); arretEcoute = null; }
-    if (!user) { reservations = []; return; }
+    if (arretOccupation) { arretOccupation(); arretOccupation = null; }
+    if (!user) { reservations = []; occupation = null; return; }
+    arretOccupation = db.collection('occupation').onSnapshot(snap => {
+      occupation = new Map(snap.docs.map(d => [d.id, d.data()]));
+      synchroniserOccupation();
+    }, err => console.warn('[Occupation]', err.message));
     arretEcoute = db.collection('reservations').onSnapshot(snap => {
       reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      chargees = true;
       rendre();
+      synchroniserOccupation();
       const aOuvrir = new URLSearchParams(location.search).get('edit');
       if (aOuvrir && !dejaOuvert) { dejaOuvert = true; ouvrir(aOuvrir); }
     }, err => toast('Lecture des réservations impossible : ' + err.message));
