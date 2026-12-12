@@ -450,8 +450,8 @@
       '',
       solde ? 'À très bientôt sur le lac !' : 'Le solde se règle sur place (espèces ou carte). Une caution de 400 € est demandée au départ. Annulation remboursée jusqu\'à 15 jours avant la sortie.',
       '',
-      'Pauline et Geoffrey',
-      'Les Barbecues Flottants · Lac de Podensac · 06 72 51 47 14',
+      'Pauline Vandaele',
+      'Les Barbecues Flottants · Lac de Podensac · 06 98 09 48 89',
     ];
     const texte = lignes.join('\n');
     el('r-message').value = texte;
