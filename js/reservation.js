@@ -153,7 +153,7 @@
       return;
     }
     if (!db) {
-      message('Les pré-réservations en ligne ouvrent très bientôt. En attendant, appelez-nous au 06 72 51 47 14.', 'erreur');
+      message('Les pré-réservations en ligne ouvrent très bientôt. En attendant, appelez-nous au 06 98 09 48 89.', 'erreur');
       return;
     }
 
@@ -191,7 +191,7 @@
       message(`Demande bien reçue, ${prenom} ! Nous vous confirmons la date par email ou par téléphone sous 24 h.`, 'ok');
     } catch (err) {
       console.error('[Réservation]', err);
-      message('L\'envoi n\'a pas abouti. Réessayez dans un instant, ou appelez-nous au 06 72 51 47 14.', 'erreur');
+      message('L\'envoi n\'a pas abouti. Réessayez dans un instant, ou appelez-nous au 06 98 09 48 89.', 'erreur');
     } finally {
       bouton.disabled = false;
       bouton.textContent = libelleBouton;
