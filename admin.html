@@ -43,10 +43,14 @@
     <main>
       <section id="vue-planning">
         <div class="outils">
-          <button class="b" id="sem-prec" aria-label="Semaine précédente">‹</button>
+          <button class="b" id="sem-prec" aria-label="Période précédente">‹</button>
           <button class="b" id="sem-auj">Aujourd'hui</button>
-          <button class="b" id="sem-suiv" aria-label="Semaine suivante">›</button>
+          <button class="b" id="sem-suiv" aria-label="Période suivante">›</button>
           <strong id="sem-titre"></strong>
+          <span class="bascule" id="bascule-vue">
+            <button class="b" data-mode="semaine">Semaine</button>
+            <button class="b" data-mode="mois">Mois</button>
+          </span>
         </div>
         <div class="alerte" id="attente" hidden></div>
         <div class="semaine" id="semaine"></div>

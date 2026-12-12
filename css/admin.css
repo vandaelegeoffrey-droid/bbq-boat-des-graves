@@ -2,7 +2,7 @@
   --orange: #E8743B; --orange-dark: #B4501E; --eau: #1F4E5F; --vigne: #B4501E;
   --creme: #FFF4E6; --blanc: #fff; --texte: #2B2B2B; --gris: #6b655c; --bord: rgba(35, 32, 28, 0.14);
   --ok: #1e8a4a; --attente: #b7791f; --annule: #9a948a; --danger: #c0392b;
-  --martin: #1f6f8b; --pic: #3f7d3a; --libre: #7a6f63;
+  --martin: #E8743B; --pic: #4FA394; --libre: #7a6f63;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font: 400 15px/1.5 'Nunito Sans', system-ui, sans-serif; color: var(--texte); background: var(--creme); }
@@ -42,6 +42,15 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .alerte { background: rgba(183, 121, 31, 0.12); border: 1px solid rgba(183, 121, 31, 0.35); color: #7a4f10; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 600; cursor: pointer; }
 
 .semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.bascule { margin-left: auto; display: inline-flex; gap: 4px; }
+.semaine--mois { gap: 6px; }
+.mois__js { text-align: center; font-weight: 700; font-size: 0.78rem; color: var(--gris); padding: 2px 0; }
+.jour--mini { min-height: 104px; }
+.jour--mini .jour__tete { padding: 4px 8px; }
+.jour--mini .jour__corps { padding: 4px; gap: 4px; }
+.jour--hors { opacity: 0.45; }
+.resa--mini { padding: 4px 6px; font-size: 0.74rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resa.resa--mini strong { display: inline; font-size: 0.74rem; margin-right: 4px; }
 .jour { background: var(--blanc); border: 1px solid var(--bord); border-radius: 12px; min-height: 150px; display: flex; flex-direction: column; }
 .jour--auj { border: 2px solid var(--orange); }
 .jour__tete { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--bord); font-weight: 700; font-size: 0.85rem; text-transform: capitalize; }
@@ -49,8 +58,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .jour__corps { padding: 6px; display: grid; gap: 6px; }
 .jour__vide { color: var(--annule); font-size: 0.8rem; padding: 8px 4px; }
 .resa { overflow-wrap: anywhere; min-width: 0; text-align: left; width: 100%; border: none; border-left: 5px solid var(--libre); background: rgba(35, 32, 28, 0.05); border-radius: 8px; padding: 7px 8px; cursor: pointer; font-size: 0.8rem; line-height: 1.35; }
-.resa--martin { border-left-color: var(--martin); background: rgba(31, 111, 139, 0.1); }
-.resa--pic { border-left-color: var(--pic); background: rgba(63, 125, 58, 0.11); }
+.resa--martin { border-left-color: var(--martin); background: rgba(232, 116, 59, 0.12); }
+.resa--pic { border-left-color: var(--pic); background: rgba(79, 163, 148, 0.14); }
 .resa--pending { border-left-style: dashed; }
 .resa--cancelled { opacity: 0.45; text-decoration: line-through; }
 .resa strong { display: block; font-size: 0.86rem; }
@@ -99,6 +108,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 
 @media (max-width: 860px) {
   .semaine { grid-template-columns: 1fr; }
+  .semaine--mois { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .jour--mini .jour__tete button { display: none; }
   .jour { min-height: 0; }
   .kpis { grid-template-columns: 1fr 1fr; }
   .ligne { grid-template-columns: 1fr auto; }
