@@ -13,7 +13,7 @@
     campingcar: { nom: 'Camping-car', couleur: '#7a4fa3' },
     tente:      { nom: 'Tente',       couleur: '#3f7d3a' },
     canoe:      { nom: 'Canoë',       couleur: '#b7791f' },
-    bateau:     { nom: 'BBQ boat',    couleur: '#e8751a' },
+    bateau:     { nom: 'Barbecues Flottants', couleur: '#E8743B' },
   };
   const HORAIRES_BBQ = {
     'petit-dej': '9 h – 10 h 30', 'midi': '11 h 30 – 14 h 30', 'apres-midi': '15 h 30 – 17 h 30',
@@ -70,7 +70,7 @@
     arrets.push(db.collection('reservations').onSnapshot(snap => {
       bbq = snap.docs.map(d => ({ id: d.id, base: 'bbq', ...d.data(), type: 'bateau' }));
       delete avis.bbq; rendre();
-    }, () => { avis.bbq = 'Les réservations BBQ boat n\'ont pas pu être lues.'; rendre(); }));
+    }, () => { avis.bbq = 'Les réservations Barbecues Flottants n\'ont pas pu être lues.'; rendre(); }));
     ecouterPeche();
   });
   authPeche.onAuthStateChanged(() => { if (auth.currentUser && avis.peche) ecouterPeche(); });

@@ -1,11 +1,11 @@
 :root {
-  --orange: #e8751a; --orange-dark: #c25a0c; --eau: #14403a; --vigne: #5b1a2b;
-  --creme: #fbf6ee; --blanc: #fff; --texte: #23201c; --gris: #6b655c; --bord: rgba(35, 32, 28, 0.14);
+  --orange: #E8743B; --orange-dark: #B4501E; --eau: #1F4E5F; --vigne: #B4501E;
+  --creme: #FFF4E6; --blanc: #fff; --texte: #2B2B2B; --gris: #6b655c; --bord: rgba(35, 32, 28, 0.14);
   --ok: #1e8a4a; --attente: #b7791f; --annule: #9a948a; --danger: #c0392b;
   --martin: #1f6f8b; --pic: #3f7d3a; --libre: #7a6f63;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font: 400 15px/1.5 'Inter', system-ui, sans-serif; color: var(--texte); background: var(--creme); }
+body { font: 400 15px/1.5 'Nunito Sans', system-ui, sans-serif; color: var(--texte); background: var(--creme); }
 h1, h2 { font-family: 'Fraunces', Georgia, serif; }
 h2 { font-size: 1.15rem; margin: 26px 0 10px; }
 [hidden] { display: none !important; }

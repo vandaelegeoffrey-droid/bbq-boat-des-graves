@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gestion — BBQ Boat des Graves</title>
+  <title>Gestion — Les Barbecues Flottants</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
   <div class="login" id="login">
     <form class="login__carte" id="login-form">
-      <h1>BBQ Boat des Graves</h1>
+      <h1>Les Barbecues Flottants</h1>
       <p>Espace de gestion</p>
       <label for="l-email">Email</label>
       <input type="email" id="l-email" autocomplete="username" required>
@@ -27,7 +27,7 @@
 
   <div class="app" id="app" hidden>
     <header class="barre">
-      <strong class="barre__titre">BBQ Boat des Graves</strong>
+      <strong class="barre__titre">Les Barbecues Flottants</strong>
       <nav class="onglets" id="onglets">
         <button data-vue="planning" class="actif">Planning</button>
         <button data-vue="liste">Réservations</button>
@@ -113,7 +113,7 @@
               <option value="Pic Vert">Le Pic Vert</option>
             </select>
           </div>
-          <div><label for="r-nb">Personnes</label><input id="r-nb" type="number" min="1" max="9" value="4"></div>
+          <div><label for="r-nb">Personnes</label><input id="r-nb" type="number" min="1" max="10" value="4"></div>
         </div>
         <label>Options</label>
         <div class="cases" id="r-options"></div>
