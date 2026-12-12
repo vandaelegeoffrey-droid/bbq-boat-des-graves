@@ -45,22 +45,23 @@
   let chargees = false;
   let synchroEnCours = false;
 
-  // Tient à jour la collection publique « occupation » : une entrée (date, bateau, formule)
-  // par réservation confirmée, sans aucune donnée client. Le formulaire public s'en sert
-  // pour afficher en rouge les créneaux déjà pris.
+  // Tient à jour la collection publique « occupation » : une entrée (date, bateau, formule, statut)
+  // par réservation confirmée ou en attente, sans aucune donnée client. Le formulaire public
+  // affiche en rouge les créneaux confirmés et grise ceux qui ont une demande en attente.
   async function synchroniserOccupation() {
     if (!occupation || !chargees || synchroEnCours) return;
     const voulu = new Map();
     reservations.forEach(r => {
-      if (r.status === 'confirmed' && r.date && FORMULES[r.formule]) {
-        voulu.set(r.id, { date: r.date, formule: r.formule, bateau: BATEAUX[r.bateau] ? r.bateau : 'indifferent' });
+      const statut = r.status === 'confirmed' ? 'confirme' : (r.status || 'pending') === 'pending' ? 'attente' : null;
+      if (statut && r.date && FORMULES[r.formule]) {
+        voulu.set(r.id, { date: r.date, formule: r.formule, bateau: BATEAUX[r.bateau] ? r.bateau : 'indifferent', statut });
       }
     });
     const lot = db.batch();
     let n = 0;
     voulu.forEach((v, id) => {
       const o = occupation.get(id);
-      if (!o || o.date !== v.date || o.formule !== v.formule || o.bateau !== v.bateau) { lot.set(db.collection('occupation').doc(id), v); n++; }
+      if (!o || o.date !== v.date || o.formule !== v.formule || o.bateau !== v.bateau || o.statut !== v.statut) { lot.set(db.collection('occupation').doc(id), v); n++; }
     });
     occupation.forEach((_, id) => { if (!voulu.has(id)) { lot.delete(db.collection('occupation').doc(id)); n++; } });
     if (!n) return;

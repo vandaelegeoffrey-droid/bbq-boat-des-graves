@@ -160,7 +160,7 @@
         message('Code partenaire non reconnu. Corrigez-le ou videz le champ.', 'erreur');
         return;
       }
-      await db.collection('reservations').add({
+      const ref = await db.collection('reservations').add({
         type: 'bateau', status: 'pending',
         prenom, nom, email, tel,
         bateau: el('bf-bateau').value, formule: c.formule, date, nb: c.nb,
@@ -169,6 +169,10 @@
         codePartenaire,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
+      // Grise le créneau pour les visiteurs suivants (sans aucune donnée client)
+      try {
+        await db.collection('occupation').doc(ref.id).set({ date, formule: c.formule, bateau: el('bf-bateau').value, statut: 'attente' });
+      } catch (err) { console.warn('[Occupation]', err.message); }
       form.reset();
       dateInput.min = dateMin();
       note.textContent = '';
