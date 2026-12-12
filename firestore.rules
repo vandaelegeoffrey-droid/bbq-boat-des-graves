@@ -2,9 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Le public peut envoyer une demande, mais seul un compte connecté peut lire ou modifier.
+    // Un compte connecté (page de gestion) peut aussi créer une réservation directement confirmée.
     match /reservations/{id} {
-      allow create: if request.resource.data.type == 'bateau'
-                    && request.resource.data.status == 'pending';
+      allow create: if request.auth != null
+                    || (request.resource.data.type == 'bateau'
+                        && request.resource.data.status == 'pending');
       allow read, update, delete: if request.auth != null;
     }
     // Occupation des bateaux (date, bateau, formule, statut, sans aucune donnée client) :
