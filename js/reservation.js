@@ -156,15 +156,18 @@
 
     try {
       const codePartenaire = PartenairesRules.normalize(codeInput.value);
-      if (codePartenaire && (await PartenairesRules.check(codePartenaire)).status === 'invalid') {
+      const verif = codePartenaire ? await PartenairesRules.check(codePartenaire) : { status: 'empty' };
+      if (verif.status === 'invalid') {
         message('Code partenaire non reconnu. Corrigez-le ou videz le champ.', 'erreur');
         return;
       }
+      const remisePct = verif.status === 'valid' ? PartenairesRules.remisePct(date, c.formule) || 0 : 0;
+      const totalRemise = c.total - Math.round(c.base * remisePct) / 100;
       const ref = await db.collection('reservations').add({
         type: 'bateau', status: 'pending',
         prenom, nom, email, tel,
         bateau: el('bf-bateau').value, formule: c.formule, date, nb: c.nb,
-        options: c.ids, optionsPrice: c.options, totalPrice: c.total,
+        options: c.ids, optionsPrice: c.options, totalPrice: totalRemise, remisePct,
         occasion: el('bf-occasion').value, message: el('bf-message').value.trim(),
         codePartenaire,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),

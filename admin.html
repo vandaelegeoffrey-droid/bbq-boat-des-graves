@@ -32,6 +32,7 @@
         <button data-vue="planning" class="actif">Planning</button>
         <button data-vue="liste">Réservations</button>
         <button data-vue="stats">Statistiques</button>
+        <button data-vue="partenaires">Partenaires</button>
       </nav>
       <div class="barre__droite">
         <button class="b b--plein" id="btn-nouveau">＋ Nouvelle</button>
@@ -87,6 +88,19 @@
         <h2>Par formule</h2>
         <div id="formules"></div>
       </section>
+      <section id="vue-partenaires" hidden>
+        <form class="partenaire-form" id="p-form">
+          <h2>Ajouter un partenaire</h2>
+          <div class="trois">
+            <div><label for="p-nom">Nom du partenaire *</label><input id="p-nom" required placeholder="Château Exemple"></div>
+            <div><label for="p-code">Code *</label><input id="p-code" required placeholder="CHATEAUEXEMPLE27" autocomplete="off"></div>
+            <div><label for="p-note">Note</label><input id="p-note" placeholder="Contact, conditions…"></div>
+          </div>
+          <button type="submit" class="b b--plein">Ajouter</button>
+          <small class="aide">Le code est mis en majuscules, sans espace ni accent. Remise automatique sur la location : −25 % du lundi au vendredi de septembre à juin, −15 % le week-end, les jours fériés, le vendredi soir et en juillet-août.</small>
+        </form>
+        <div id="p-liste"></div>
+      </section>
     </main>
   </div>
 
@@ -122,12 +136,34 @@
         <label>Options</label>
         <div class="cases" id="r-options"></div>
         <div class="deux">
+          <div><label for="r-code">Code partenaire</label><input id="r-code" autocomplete="off" placeholder="Aucun"></div>
+          <div><label>Remise partenaire</label><div class="lecture" id="r-remise">—</div></div>
+        </div>
+        <div class="deux">
           <div><label>Prix calculé</label><div class="lecture" id="r-calc">—</div></div>
           <div><label for="r-prix">Prix à facturer (€)</label><input id="r-prix" type="number" min="0" step="0.01" placeholder="Vide = prix calculé"></div>
         </div>
         <div class="deux">
           <div><label for="r-acompte">Déjà payé (€)</label><input id="r-acompte" type="number" min="0" step="0.01" value="0"></div>
           <div><label>Reste à payer</label><div class="lecture" id="r-reste">—</div></div>
+        </div>
+        <div class="paiement">
+          <label for="r-lien">Lien de paiement SumUp</label>
+          <input id="r-lien" type="url" placeholder="Collez ici le lien créé dans l'appli SumUp">
+          <div class="paiement__montant">
+            <span>Montant demandé :</span>
+            <div class="choix choix--petit" id="r-demande">
+              <button type="button" data-v="acompte">Acompte 50 % · <b id="r-acompte-sugg">—</b></button>
+              <button type="button" data-v="solde">Reste à payer · <b id="r-reste-sugg">—</b></button>
+            </div>
+          </div>
+          <textarea id="r-message" rows="7" readonly></textarea>
+          <div class="paiement__actions">
+            <button type="button" class="b" id="r-copier">📋 Copier le message</button>
+            <a class="b" id="r-mail" href="#" target="_blank" rel="noopener">✉️ Email</a>
+            <a class="b" id="r-sms" href="#">💬 SMS</a>
+          </div>
+          <small class="aide">Créez le lien dans SumUp avec le montant indiqué, collez-le ci-dessus, puis envoyez le message. Pensez à enregistrer la fiche.</small>
         </div>
         <label>Moyen de paiement</label>
         <div class="choix" id="r-moyen">
@@ -159,6 +195,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
+  <script src="js/partenaires.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>
