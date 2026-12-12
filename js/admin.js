@@ -23,7 +23,7 @@
 
   const el = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const euro = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €';
+  const euro = n => { const v = Math.round(n * 100) / 100; return v.toLocaleString('fr-FR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const deIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const heure = h => `${Math.floor(h)} h${h % 1 ? ' 30' : ''}`;
@@ -105,6 +105,7 @@
     el('app').hidden = !user;
     if (arretEcoute) { arretEcoute(); arretEcoute = null; }
     if (arretOccupation) { arretOccupation(); arretOccupation = null; }
+    ecouterPartenaires(user);
     if (!user) { reservations = []; occupation = null; return; }
     arretOccupation = db.collection('occupation').onSnapshot(snap => {
       occupation = new Map(snap.docs.map(d => [d.id, d.data()]));
@@ -127,10 +128,74 @@
   });
   function montrer(vue) {
     document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('actif', b.dataset.vue === vue));
-    ['planning', 'liste', 'stats'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
+    ['planning', 'liste', 'stats', 'partenaires'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
   }
 
-  function rendre() { rendrePlanning(); rendreListe(); rendreStats(); }
+  function rendre() { rendrePlanning(); rendreListe(); rendreStats(); rendrePartenaires(); }
+
+  // ── Partenaires ──
+  let partenaires = [];
+  let arretPartenaires = null;
+  function ecouterPartenaires(user) {
+    if (arretPartenaires) { arretPartenaires(); arretPartenaires = null; }
+    if (!user) { partenaires = []; return; }
+    arretPartenaires = db.collection('partenaires').onSnapshot(snap => {
+      partenaires = snap.docs.map(d => ({ code: d.id, ...d.data() })).sort((a, b) => (a.nom || '').localeCompare(b.nom || '', 'fr'));
+      rendrePartenaires();
+      if (!el('fond').hidden) calculFiche();
+    }, err => toast('Lecture des partenaires impossible : ' + err.message));
+  }
+  const partenaire = code => partenaires.find(p => p.code === PartenairesRules.normalize(code));
+
+  function rendrePartenaires() {
+    const zone = el('p-liste');
+    if (!zone) return;
+    if (!partenaires.length) { zone.innerHTML = '<p class="vide">Aucun partenaire pour l\'instant.</p>'; return; }
+    zone.innerHTML = partenaires.map(p => {
+      const resas = reservations.filter(r => PartenairesRules.normalize(r.codePartenaire) === p.code && r.status !== 'cancelled');
+      const ca = resas.reduce((s, r) => s + prix(r), 0);
+      return `<div class="ligne ligne--partenaire${p.actif === false ? ' ligne--inactif' : ''}">
+        <span><strong>${esc(p.nom || p.code)}</strong><small>${esc(p.note || '')}</small></span>
+        <span><code>${esc(p.code)}</code><small>${p.actif === false ? 'Désactivé' : 'Actif'}</small></span>
+        <span>${resas.length} réservation${resas.length > 1 ? 's' : ''}<small>${euro(ca)}</small></span>
+        <span class="ligne__actions">
+          <button class="b" data-p-copier="${esc(p.code)}" title="Copier le code">📋</button>
+          <button class="b" data-p-actif="${esc(p.code)}">${p.actif === false ? 'Réactiver' : 'Désactiver'}</button>
+        </span>
+      </div>`;
+    }).join('');
+  }
+
+  el('p-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const code = PartenairesRules.normalize(el('p-code').value);
+    const nom = el('p-nom').value.trim();
+    if (!code || !nom) return;
+    if (partenaires.some(p => p.code === code)) { toast('Ce code existe déjà'); return; }
+    try {
+      await db.collection('partenaires').doc(code).set({ nom, code, actif: true, note: el('p-note').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      el('p-form').reset();
+      toast(`Partenaire ajouté : ${code}`);
+    } catch (err) { toast('Ajout impossible : ' + err.message); }
+  });
+  el('p-code').addEventListener('input', () => {
+    const propre = PartenairesRules.normalize(el('p-code').value.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    if (propre !== el('p-code').value) el('p-code').value = propre;
+  });
+  el('p-liste').addEventListener('click', async e => {
+    const copier = e.target.closest('[data-p-copier]');
+    if (copier) { copierTexte(copier.dataset.pCopier); return; }
+    const b = e.target.closest('[data-p-actif]');
+    if (!b) return;
+    const p = partenaire(b.dataset.pActif);
+    try { await db.collection('partenaires').doc(p.code).update({ actif: p.actif === false }); }
+    catch (err) { toast('Modification impossible : ' + err.message); }
+  });
+
+  async function copierTexte(texte) {
+    try { await navigator.clipboard.writeText(texte); toast('Copié'); }
+    catch (_) { toast('Copie impossible, sélectionnez le texte à la main'); }
+  }
 
   // Deux réservations actives du même bateau, le même jour, dont les horaires se chevauchent
   function conflits() {
@@ -330,17 +395,71 @@
   el('r-moyen').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir('r-moyen', choisi('r-moyen') === b.dataset.v ? '' : b.dataset.v); });
   el('r-statut').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir('r-statut', b.dataset.v); });
 
+  // Remise partenaire sur la location (pas sur les options)
+  function remiseFiche() {
+    const code = PartenairesRules.normalize(el('r-code').value);
+    if (!code) return { code: '', pct: 0, texte: '—' };
+    const p = partenaire(code);
+    if (!p) return { code, pct: 0, texte: partenaires.length ? 'Code inconnu' : 'Vérification…' };
+    if (p.actif === false) return { code, pct: 0, texte: `${p.nom} : code désactivé` };
+    const date = el('r-date').value, formule = el('r-formule').value;
+    const pct = date ? PartenairesRules.remisePct(date, formule) || 0 : 0;
+    return { code, pct, texte: date ? `${p.nom} : −${pct} %` : `${p.nom} (choisir une date)` };
+  }
+
   function calculFiche() {
     const nb = Number(el('r-nb').value) || 1;
     const ids = [...el('r-options').querySelectorAll('input:checked')].map(c => c.value);
     const options = ids.reduce((s, id) => s + OPTIONS[id].prix * (OPTIONS[id].forfait ? 1 : nb), 0);
-    const calc = (FORMULES[el('r-formule').value] || {}).prix + options;
+    const base = (FORMULES[el('r-formule').value] || {}).prix || 0;
+    const rem = remiseFiche();
+    const montantRemise = Math.round(base * rem.pct) / 100;
+    const calc = base - montantRemise + options;
     const saisi = el('r-prix').value.trim();
     const total = saisi === '' ? calc : Number(saisi) || 0;
+    const reste = total - (Number(el('r-acompte').value) || 0);
+    el('r-remise').textContent = rem.pct ? `${rem.texte} (−${euro(montantRemise)})` : rem.texte;
     el('r-calc').textContent = euro(calc);
-    el('r-reste').textContent = euro(total - (Number(el('r-acompte').value) || 0));
-    return { ids, options, calc, total };
+    el('r-reste').textContent = euro(reste);
+    const acompte = Math.ceil(total / 2);
+    el('r-acompte-sugg').textContent = euro(acompte);
+    el('r-reste-sugg').textContent = euro(Math.max(0, reste));
+    majMessage(choisi('r-demande') === 'solde' ? Math.max(0, reste) : acompte, total);
+    return { ids, options, calc, total, remisePct: rem.pct, codePartenaire: rem.code, prixManuel: saisi !== '' };
   }
+
+  // Message prêt à envoyer au client avec le lien SumUp
+  function majMessage(montant, total) {
+    const formule = FORMULES[el('r-formule').value] || {};
+    const date = el('r-date').value;
+    const bateau = BATEAUX[el('r-bateau').value];
+    const lien = el('r-lien').value.trim();
+    const solde = choisi('r-demande') === 'solde';
+    const lignes = [
+      `Bonjour ${el('r-prenom').value.trim() || ''},`.replace(' ,', ','),
+      '',
+      `Merci pour votre réservation aux Barbecues Flottants : ${formule.nom || ''}${date ? ' le ' + deIso(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''}${formule.debut != null ? ` (${heure(formule.debut)} – ${heure(formule.fin)})` : ''}${bateau ? ', à bord du ' + bateau : ''}, pour ${el('r-nb').value || '?'} personnes.`,
+      '',
+      solde
+        ? `Pour régler le solde de ${euro(montant)}, voici votre lien de paiement sécurisé :`
+        : `Montant total : ${euro(total)}. Pour confirmer votre sortie, merci de régler l'acompte de ${euro(montant)} via ce lien de paiement sécurisé :`,
+      lien || '[lien SumUp à coller]',
+      '',
+      solde ? 'À très bientôt sur le lac !' : 'Le solde se règle sur place (espèces ou carte). Une caution de 400 € est demandée au départ. Annulation remboursée jusqu\'à 15 jours avant la sortie.',
+      '',
+      'Pauline et Geoffrey',
+      'Les Barbecues Flottants · Lac de Podensac · 06 72 51 47 14',
+    ];
+    const texte = lignes.join('\n');
+    el('r-message').value = texte;
+    const sujet = `Votre sortie aux Barbecues Flottants${date ? ' du ' + deIso(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : ''}`;
+    el('r-mail').href = `mailto:${encodeURIComponent(el('r-email').value.trim())}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`;
+    el('r-sms').href = `sms:${el('r-tel').value.replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(texte)}`;
+  }
+  el('r-demande').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choisir('r-demande', b.dataset.v); calculFiche(); } });
+  el('r-copier').addEventListener('click', () => copierTexte(el('r-message').value));
+  el('r-bateau').addEventListener('change', calculFiche);
+  el('r-formule').addEventListener('change', calculFiche);
   el('fiche').addEventListener('input', calculFiche);
 
   function ouvrir(id, date) {
@@ -360,11 +479,13 @@
     choisir('r-moyen', r.moyenPaiement || '');
     choisir('r-statut', r.status || 'pending');
     el('r-prix').value = '';
-    const { calc } = calculFiche();
-    if (id && r.totalPrice != null && Number(r.totalPrice) !== calc) { el('r-prix').value = r.totalPrice; calculFiche(); }
+    el('r-code').value = r.codePartenaire || '';
+    el('r-lien').value = r.lienPaiement || '';
+    choisir('r-demande', paye(r) > 0 ? 'solde' : 'acompte');
+    calculFiche();
+    if (id && r.prixManuel && r.totalPrice != null) { el('r-prix').value = r.totalPrice; calculFiche(); }
     el('r-infos').textContent = [
       r.occasion && `Occasion : ${r.occasion}`,
-      r.codePartenaire && `Code partenaire : ${r.codePartenaire}`,
       r.message && `Message du client : ${r.message}`,
     ].filter(Boolean).join('\n');
     el('fond').hidden = false;
@@ -384,7 +505,8 @@
       tel: el('r-tel').value.trim(), email: el('r-email').value.trim(),
       date: el('r-date').value, formule: el('r-formule').value, bateau: el('r-bateau').value,
       nb: Number(el('r-nb').value) || 1,
-      options: c.ids, optionsPrice: c.options, totalPrice: c.total,
+      options: c.ids, optionsPrice: c.options, totalPrice: c.total, prixManuel: c.prixManuel,
+      codePartenaire: c.codePartenaire, remisePct: c.remisePct, lienPaiement: el('r-lien').value.trim(),
       acompte: Number(el('r-acompte').value) || 0,
       moyenPaiement: choisi('r-moyen'), status: choisi('r-statut') || 'pending',
       noteInterne: el('r-note').value.trim(),
