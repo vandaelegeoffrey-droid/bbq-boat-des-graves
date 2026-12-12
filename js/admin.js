@@ -36,6 +36,8 @@
   const auth = firebase.auth();
   let reservations = [];
   let lundi = debutSemaine(new Date());
+  let moisAffiche = new Date();
+  let mode = (() => { try { return localStorage.getItem('vuePlanning') || 'mois'; } catch (_) { return 'mois'; } })();
   let filtreExtra = null;
   let enCours = null;
   let arretEcoute = null;
@@ -144,6 +146,9 @@
 
   // ── Planning ──
   function rendrePlanning() {
+    document.querySelectorAll('#bascule-vue button').forEach(b => b.classList.toggle('b--plein', b.dataset.mode === mode));
+    el('semaine').classList.toggle('semaine--mois', mode === 'mois');
+    if (mode === 'mois') return rendreMois();
     const fin = new Date(lundi); fin.setDate(fin.getDate() + 6);
     el('sem-titre').textContent = `Du ${lundi.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} au ${fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
     const enConflit = conflits();
@@ -165,7 +170,36 @@
       </div>`;
     }
     el('semaine').innerHTML = html;
+    alerteAttente(auj);
+  }
 
+  // Vue mois : toutes les semaines du mois, réservations en format compact
+  function rendreMois() {
+    const premier = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth(), 1);
+    el('sem-titre').textContent = premier.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    const debut = debutSemaine(premier);
+    const dernier = new Date(premier.getFullYear(), premier.getMonth() + 1, 0);
+    const fin = new Date(dernier); fin.setDate(fin.getDate() + (7 - ((dernier.getDay() + 6) % 7) - 1));
+    const enConflit = conflits();
+    const auj = iso(new Date());
+    let html = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(j => `<div class="mois__js">${j}</div>`).join('');
+    for (const d = new Date(debut); d <= fin; d.setDate(d.getDate() + 1)) {
+      const cle = iso(d);
+      const horsMois = d.getMonth() !== premier.getMonth();
+      const duJour = reservations.filter(r => r.date === cle && r.status !== 'cancelled')
+        .sort((a, b) => ((FORMULES[a.formule] || {}).debut || 0) - ((FORMULES[b.formule] || {}).debut || 0));
+      html += `<div class="jour jour--mini${cle === auj ? ' jour--auj' : ''}${horsMois ? ' jour--hors' : ''}">
+        <div class="jour__tete"><span>${d.getDate()}</span><button data-ajout="${cle}" aria-label="Ajouter une réservation ce jour">＋</button></div>
+        <div class="jour__corps">${duJour.map(r => `<button class="resa resa--mini ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}" title="${esc(horaire(r) + ' · ' + nomClient(r) + ' · ' + (r.nb || '?') + ' pers. · ' + (BATEAUX[r.bateau] || 'Bateau à attribuer'))}">
+          <strong>${esc(heure((FORMULES[r.formule] || {}).debut || 0))}${enConflit.has(r.id) ? ' ⚠' : ''}</strong>${esc(nomClient(r))}
+        </button>`).join('')}</div>
+      </div>`;
+    }
+    el('semaine').innerHTML = html;
+    alerteAttente(auj);
+  }
+
+  function alerteAttente(auj) {
     const attente = reservations.filter(r => (r.status || 'pending') === 'pending' && r.date >= auj);
     el('attente').hidden = !attente.length;
     el('attente').textContent = `${attente.length} demande${attente.length > 1 ? 's' : ''} en attente de confirmation. Voir la liste →`;
@@ -180,9 +214,23 @@
     el('f-statut').value = 'pending'; el('f-quand').value = 'avenir'; el('f-rech').value = '';
     filtreExtra = null; rendreListe(); montrer('liste');
   });
-  el('sem-prec').addEventListener('click', () => { lundi.setDate(lundi.getDate() - 7); rendrePlanning(); });
-  el('sem-suiv').addEventListener('click', () => { lundi.setDate(lundi.getDate() + 7); rendrePlanning(); });
-  el('sem-auj').addEventListener('click', () => { lundi = debutSemaine(new Date()); rendrePlanning(); });
+  function decaler(pas) {
+    if (mode === 'mois') moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() + pas, 1);
+    else lundi.setDate(lundi.getDate() + 7 * pas);
+    rendrePlanning();
+  }
+  el('sem-prec').addEventListener('click', () => decaler(-1));
+  el('sem-suiv').addEventListener('click', () => decaler(1));
+  el('sem-auj').addEventListener('click', () => { lundi = debutSemaine(new Date()); moisAffiche = new Date(); rendrePlanning(); });
+  el('bascule-vue').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    mode = b.dataset.mode;
+    try { localStorage.setItem('vuePlanning', mode); } catch (_) {}
+    if (mode === 'mois') moisAffiche = new Date(lundi);
+    else if (lundi.getMonth() !== moisAffiche.getMonth()) lundi = debutSemaine(new Date(moisAffiche.getFullYear(), moisAffiche.getMonth(), 1));
+    rendrePlanning();
+  });
 
   // ── Liste ──
   function rendreListe() {
