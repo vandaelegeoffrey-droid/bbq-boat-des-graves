@@ -59,6 +59,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .jour__vide { color: var(--annule); font-size: 0.8rem; padding: 8px 4px; }
 .resa { overflow-wrap: anywhere; min-width: 0; text-align: left; width: 100%; border: none; border-left: 5px solid var(--libre); background: rgba(35, 32, 28, 0.05); border-radius: 8px; padding: 7px 8px; cursor: pointer; font-size: 0.8rem; line-height: 1.35; }
 .resa--martin { border-left-color: var(--martin); background: rgba(232, 116, 59, 0.12); }
+.resa--deux { border-left-color: var(--martin); background: linear-gradient(90deg, rgba(232, 116, 59, 0.12), rgba(79, 163, 148, 0.16)); box-shadow: inset 5px 0 0 var(--pic); }
 .resa--pic { border-left-color: var(--pic); background: rgba(79, 163, 148, 0.14); }
 .resa--pending { border-left-style: dashed; }
 .resa--cancelled { opacity: 0.45; text-decoration: line-through; }

@@ -94,7 +94,7 @@
   }
 
   function lieu(r) {
-    if (r.type === 'bateau') return BATEAUX[r.bateau] || 'Bateau à attribuer';
+    if (r.type === 'bateau') return BATEAUX[r.bateau] || (r.bateau === 'les-deux' ? 'Les deux bateaux' : 'Bateau à attribuer');
     if (r.type === 'peche') return r.posteId === 'zone-carnassier' ? 'Zone carnassier' : (r.posteId != null ? `Poste ${r.posteId}` : '');
     if (r.type === 'campingcar' || r.type === 'tente') return r.emplacement != null && r.emplacement !== '' ? `Emplacement ${r.emplacement}` : '';
     return '';
