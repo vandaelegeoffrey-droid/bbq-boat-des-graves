@@ -263,6 +263,11 @@
               <label><input type="radio" name="bformule" value="journee"><span class="choix__boite"><strong>390 €</strong><span>Journée 9 h – 17 h</span></span></label>
             </div>
           </div>
+          <div class="champ dispo">
+            <span class="champ__titre">Disponibilités en direct</span>
+            <div id="dispo-cal" class="cal"></div>
+            <div id="dispo-detail" class="dispo__detail" aria-live="polite"></div>
+          </div>
           <div class="champ-2">
             <div class="champ"><label for="bf-date">Date souhaitée *</label><input type="date" id="bf-date" required></div>
             <div class="champ">
@@ -360,5 +365,6 @@
   <script src="js/firebase-config.js"></script>
   <script src="js/partenaires.js"></script>
   <script src="js/reservation.js"></script>
+  <script src="js/disponibilites.js"></script>
 </body>
 </html>

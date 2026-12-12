@@ -140,6 +140,10 @@
       message(`Les sorties commencent le ${dateFR(dateMin())}. Merci de choisir une date à partir de ce jour.`, 'erreur');
       return;
     }
+    if (window.Dispo && !window.Dispo.disponible(date, c.formule, el('bf-bateau').value)) {
+      message('Ce créneau est déjà réservé. Choisissez une autre formule, un autre bateau ou une autre date.', 'erreur');
+      return;
+    }
     if (!db) {
       message('Les pré-réservations en ligne ouvrent très bientôt. En attendant, appelez-nous au 06 72 51 47 14.', 'erreur');
       return;

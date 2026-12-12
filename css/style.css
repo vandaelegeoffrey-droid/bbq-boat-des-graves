@@ -173,6 +173,29 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .message--erreur { background: rgba(192, 57, 43, 0.1); color: var(--erreur); }
 #bf-code-note { margin-top: 6px; font-size: 0.84rem; line-height: 1.5; color: var(--gris); }
 
+/* Disponibilités en direct */
+.cal { border: 1.5px solid var(--bord); border-radius: 14px; padding: 12px; max-width: 420px; }
+.cal__tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; text-transform: capitalize; }
+.cal__nav { border: none; background: var(--sable); width: 32px; height: 32px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: var(--orange-dark); }
+.cal__nav:disabled { opacity: 0.3; cursor: default; }
+.cal__grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal__js { font-size: 0.72rem; font-weight: 700; color: var(--gris); }
+.cal__jour { border: none; border-radius: 8px; padding: 7px 0; font: 600 0.88rem var(--corps); cursor: pointer; background: rgba(30, 138, 74, 0.12); color: #17663a; }
+.cal__jour--partiel { background: rgba(245, 184, 65, 0.35); color: #7a4f10; }
+.cal__jour--complet { background: #d64532; color: #fff; cursor: not-allowed; }
+.cal__jour--ferme { background: transparent; color: rgba(43, 43, 43, 0.28); cursor: default; }
+.cal__jour--choisi { outline: 2.5px solid var(--orange-dark); outline-offset: 1px; }
+.cal__legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 0.76rem; color: var(--gris); }
+.cal__pt { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-right: -4px; }
+.cal__pt--libre { background: rgba(30, 138, 74, 0.25); }
+.cal__pt--partiel { background: rgba(245, 184, 65, 0.6); }
+.cal__pt--complet { background: #d64532; }
+.cal__info { font-size: 0.8rem; color: var(--gris); margin-top: 6px; }
+.dispo__detail { margin-top: 10px; display: grid; gap: 4px; font-size: 0.86rem; }
+.dispo__ligne--pris { color: #b0301f; }
+.choix__boite--pris { background: rgba(214, 69, 50, 0.08); border-color: rgba(214, 69, 50, 0.45) !important; opacity: 0.75; cursor: not-allowed; }
+.choix__pris { display: block; font-style: normal; font-weight: 800; font-size: 0.72rem; color: #b0301f; text-transform: uppercase; letter-spacing: 0.05em; }
+
 /* Pied de page */
 .footer { background: var(--eau-dark); color: rgba(255, 255, 255, 0.9); padding: 44px 0 24px; font-size: 0.9rem; }
 .footer__grille { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
