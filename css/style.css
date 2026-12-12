@@ -4,6 +4,7 @@
   --orange-dark: #B4501E;  /* terracotta */
   --soleil: #F5B841;       /* jaune soleil */
   --lac: #1F4E5F;          /* bleu lac, petite touche */
+  --vert: #3F7D3A;         /* badge « économique » */
   --vigne: #B4501E;
   --eau: #B4501E;          /* fonds foncés et chiffres : terracotta */
   --eau-dark: #1F4E5F;     /* pied de page : bleu lac */
@@ -100,6 +101,10 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .formule { background: var(--blanc); border: 1px solid var(--bord); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 6px; position: relative; }
 .formule--phare { border: 2px solid var(--orange); }
 .formule__badge { position: absolute; top: -12px; left: 20px; background: var(--orange); color: var(--blanc); font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.formule--eco { border: 2px solid var(--vert); }
+.formule--eco .formule__badge { background: var(--vert); }
+.formule--complete { border: 2px solid var(--lac); }
+.formule--complete .formule__badge { background: var(--lac); }
 .formule__icone { font-size: 1.8rem; }
 .formule h3 { font-size: 1.25rem; }
 .formule__horaire { color: var(--gris); font-size: 0.88rem; }
