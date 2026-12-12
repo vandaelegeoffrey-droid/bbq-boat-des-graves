@@ -7,11 +7,16 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending';
       allow read, update, delete: if request.auth != null;
     }
-    // Occupation des bateaux (date, bateau, formule, sans aucune donnée client) :
-    // lisible par tous pour afficher les créneaux pris, écrite seulement par la page de gestion.
+    // Occupation des bateaux (date, bateau, formule, statut, sans aucune donnée client) :
+    // lisible par tous. Le public peut seulement ajouter une demande « en attente » liée
+    // à une réservation qui existe ; la page de gestion fait le reste.
     match /occupation/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow create: if request.auth != null
+                    || (request.resource.data.statut == 'attente'
+                        && request.resource.data.keys().hasOnly(['date', 'formule', 'bateau', 'statut'])
+                        && exists(/databases/$(database)/documents/reservations/$(id)));
+      allow update, delete: if request.auth != null;
     }
     // Le site vérifie un code partenaire précis, sans pouvoir lister les partenaires.
     match /partenaires/{code} {

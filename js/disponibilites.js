@@ -1,6 +1,7 @@
 // Disponibilités en direct dans le formulaire de réservation.
 // Lit la collection publique « occupation » (date, bateau, formule : aucune donnée client),
-// tenue à jour par la page de gestion pour chaque réservation confirmée.
+// tenue à jour par la page de gestion (statut « confirme ») et créée au moment d'une demande
+// en ligne (statut « attente », grisé mais pas bloquant).
 window.Dispo = (function () {
   const HORAIRES = {
     'petit-dej':  [9, 10.5],
@@ -28,11 +29,12 @@ window.Dispo = (function () {
   const debut = new Date(ouverture.slice(0, 4), Number(ouverture.slice(5, 7)) - 1, 1);
   let mois = new Date(debut);
 
-  function duJour(date) { return occupations.filter(o => o.date === date && HORAIRES[o.formule]); }
+  const estAttente = o => o.statut === 'attente';
+  function duJour(date, avecAttente) { return occupations.filter(o => o.date === date && HORAIRES[o.formule] && (avecAttente || !estAttente(o))); }
 
   // Nombre de bateaux encore libres pour une formule ce jour-là
-  function libres(date, formule) {
-    const occ = duJour(date).filter(o => chevauche(o.formule, formule));
+  function libres(date, formule, avecAttente) {
+    const occ = duJour(date, avecAttente).filter(o => chevauche(o.formule, formule));
     const pris = new Set(occ.filter(o => BATEAUX.includes(o.bateau)).map(o => o.bateau));
     const sansBateau = occ.filter(o => !BATEAUX.includes(o.bateau)).length;
     return {
@@ -48,9 +50,17 @@ window.Dispo = (function () {
     return !BATEAUX.includes(bateau) || l.bateaux.includes(bateau);
   }
 
+  // Disponible mais une demande en attente occupe déjà ce créneau (ou ce bateau)
+  function enAttente(date, formule, bateau) {
+    if (!date || !formule || !disponible(date, formule, bateau)) return false;
+    const l = libres(date, formule, true);
+    if (l.nombre === 0) return true;
+    return BATEAUX.includes(bateau) && !l.bateaux.includes(bateau);
+  }
+
   function etatJour(date) {
-    const occ = duJour(date);
-    if (!occ.length) return 'libre';
+    if (!duJour(date, true).length) return 'libre';
+    if (!duJour(date).length) return 'attente';
     return Object.keys(HORAIRES).some(f => libres(date, f).nombre > 0) ? 'partiel' : 'complet';
   }
 
@@ -68,7 +78,7 @@ window.Dispo = (function () {
       const d = iso(new Date(an, m, j));
       const ferme = d < dateInput.min || m > FIN_SAISON_MOIS || m < 2;
       const etat = ferme ? 'ferme' : etatJour(d);
-      const titre = ferme ? 'Fermé' : { libre: 'Disponible', partiel: 'Partiellement réservé', complet: 'Complet' }[etat];
+      const titre = ferme ? 'Fermé' : { libre: 'Disponible', attente: 'Demande en attente sur ce jour', partiel: 'Partiellement réservé', complet: 'Complet' }[etat];
       cases += `<button type="button" class="cal__jour cal__jour--${etat}${d === choisie ? ' cal__jour--choisi' : ''}" data-date="${d}" title="${titre}" ${ferme || etat === 'complet' ? 'disabled' : ''}>${j}</button>`;
     }
     zone.innerHTML = `
@@ -78,7 +88,7 @@ window.Dispo = (function () {
         <button type="button" class="cal__nav" data-pas="1" aria-label="Mois suivant">›</button>
       </div>
       <div class="cal__grille">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="cal__js">${x}</span>`).join('')}${cases}</div>
-      <div class="cal__legende"><span class="cal__pt cal__pt--libre"></span>Libre <span class="cal__pt cal__pt--partiel"></span>En partie réservé <span class="cal__pt cal__pt--complet"></span>Complet</div>
+      <div class="cal__legende"><span class="cal__pt cal__pt--libre"></span>Libre <span class="cal__pt cal__pt--attente"></span>Demande en attente <span class="cal__pt cal__pt--partiel"></span>En partie réservé <span class="cal__pt cal__pt--complet"></span>Complet</div>
       ${charge ? '' : '<p class="cal__info">Chargement des disponibilités…</p>'}`;
   }
 
@@ -88,29 +98,38 @@ window.Dispo = (function () {
     const detail = el('dispo-detail');
     document.querySelectorAll('input[name="bformule"]').forEach(radio => {
       const ok = disponible(date, radio.value, bateau);
+      const attente = enAttente(date, radio.value, bateau);
       const boite = radio.nextElementSibling;
       radio.disabled = !ok;
       boite.classList.toggle('choix__boite--pris', !ok);
+      boite.classList.toggle('choix__boite--attente', attente);
       let tag = boite.querySelector('.choix__pris');
-      if (!ok && !tag) { tag = document.createElement('em'); tag.className = 'choix__pris'; boite.appendChild(tag); }
-      if (tag) tag.textContent = ok ? '' : (libres(date, radio.value).nombre === 0 ? 'Complet' : 'Bateau pris');
+      if ((!ok || attente) && !tag) { tag = document.createElement('em'); tag.className = 'choix__pris'; boite.appendChild(tag); }
+      if (tag) tag.textContent = !ok ? (libres(date, radio.value).nombre === 0 ? 'Complet' : 'Bateau pris') : attente ? 'Demande en cours' : '';
       if (!ok && radio.checked) radio.checked = false;
     });
     const formule = (document.querySelector('input[name="bformule"]:checked') || {}).value;
     Array.from(el('bf-bateau').options).forEach(opt => {
       if (!BATEAUX.includes(opt.value)) return;
       const pris = date && formule && !libres(date, formule).bateaux.includes(opt.value);
+      const demande = !pris && date && formule && !libres(date, formule, true).bateaux.includes(opt.value);
       opt.disabled = !!pris;
-      opt.textContent = NOMS[opt.value] + (pris ? ' (déjà réservé)' : '');
+      opt.textContent = NOMS[opt.value] + (pris ? ' (déjà réservé)' : demande ? ' (demande en cours)' : '');
     });
     if (!detail) return;
     if (!date) { detail.innerHTML = ''; return; }
-    const occ = duJour(date);
+    const occ = duJour(date, true);
+    const plage = o => `${heure(HORAIRES[o.formule][0])} – ${heure(HORAIRES[o.formule][1])}`;
+    const tri = (x, y) => HORAIRES[x.formule][0] - HORAIRES[y.formule][0];
     detail.innerHTML = BATEAUX.map(b => {
-      const siens = occ.filter(o => o.bateau === b).sort((x, y) => HORAIRES[x.formule][0] - HORAIRES[y.formule][0]);
-      const txt = siens.length ? 'réservé ' + siens.map(o => `${heure(HORAIRES[o.formule][0])} – ${heure(HORAIRES[o.formule][1])}`).join(', ') : 'libre toute la journée';
-      return `<div class="dispo__ligne${siens.length ? ' dispo__ligne--pris' : ''}"><strong>${NOMS[b]}</strong> : ${txt}</div>`;
-    }).join('') + (occ.some(o => !BATEAUX.includes(o.bateau)) ? '<div class="dispo__ligne dispo__ligne--pris">Un bateau (non attribué) est aussi réservé ce jour-là.</div>' : '');
+      const siens = occ.filter(o => o.bateau === b).sort(tri);
+      const conf = siens.filter(o => !estAttente(o)), att = siens.filter(estAttente);
+      const parts = [];
+      if (conf.length) parts.push(`<span class="dispo__pris">réservé ${conf.map(plage).join(', ')}</span>`);
+      if (att.length) parts.push(`<span class="dispo__attente">demande en attente ${att.map(plage).join(', ')}</span>`);
+      return `<div class="dispo__ligne"><strong>${NOMS[b]}</strong> : ${parts.length ? parts.join(' · ') : 'libre toute la journée'}</div>`;
+    }).join('') + occ.filter(o => !BATEAUX.includes(o.bateau)).sort(tri).map(o =>
+      `<div class="dispo__ligne ${estAttente(o) ? 'dispo__attente' : 'dispo__pris'}">Un bateau (non attribué) : ${estAttente(o) ? 'demande en attente' : 'réservé'} ${plage(o)}</div>`).join('');
   }
 
   function rendre() { rendreCalendrier(); rendreCreneaux(); }
