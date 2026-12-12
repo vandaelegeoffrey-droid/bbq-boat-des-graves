@@ -36,13 +36,14 @@
   function calcul() {
     const formule = formuleChoisie();
     const nb = parseInt(el('bf-nb').value, 10);
-    const base = PRIX[formule] || 0;
+    const nbBateaux = el('bf-bateau').value === 'les-deux' ? 2 : 1;
+    const base = (PRIX[formule] || 0) * nbBateaux;
     const cases = Array.from(document.querySelectorAll('.boat-opt-cb:checked'));
     const options = cases.reduce((s, cb) => {
       const p = parseInt(cb.dataset.price, 10) || 0;
       return s + (cb.dataset.flat === 'true' ? p : p * nb);
     }, 0);
-    return { formule, nb, base, options, total: base + options, ids: cases.map(cb => cb.id) };
+    return { formule, nb, nbBateaux, base, options, total: base + options, ids: cases.map(cb => cb.id) };
   }
 
   function majRecap() {
@@ -51,7 +52,7 @@
     el('bsum-formule').textContent = c.formule ? LIBELLES[c.formule] : '—';
     el('bsum-date').textContent = date ? dateFR(date) : '—';
     el('bsum-nb').textContent = `${c.nb} personnes`;
-    el('bsum-base').textContent = c.formule ? `${c.base} €` : '—';
+    el('bsum-base').textContent = c.formule ? (c.nbBateaux > 1 ? `2 × ${c.base / 2} €` : `${c.base} €`) : '—';
     el('bsum-opts').textContent = c.options ? `+${c.options} €` : '—';
     el('bsum-total').textContent = c.formule ? `${c.total} €` : '—';
     el('bsum-par-pers').textContent = c.formule ? `Soit environ ${Math.round(c.total / c.nb)} € par personne.` : '';
@@ -103,6 +104,13 @@
   }
 
   codeInput.addEventListener('input', () => { clearTimeout(minuteur); minuteur = setTimeout(majCode, 350); });
+  // Plus de 10 personnes : les deux bateaux ; un seul bateau : 10 personnes maximum
+  el('bf-nb').addEventListener('change', () => {
+    if (parseInt(el('bf-nb').value, 10) > 10 && el('bf-bateau').value !== 'les-deux') el('bf-bateau').value = 'les-deux';
+  });
+  el('bf-bateau').addEventListener('change', () => {
+    if (el('bf-bateau').value !== 'les-deux' && parseInt(el('bf-nb').value, 10) > 10) el('bf-nb').value = '10';
+  });
   form.addEventListener('change', () => { majRecap(); if (codeInput.value.trim()) majCode(); });
   majRecap();
 

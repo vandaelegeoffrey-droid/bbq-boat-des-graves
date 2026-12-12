@@ -19,6 +19,9 @@
   };
   const STATUTS = { pending: 'En attente', confirmed: 'Confirmée', cancelled: 'Annulée' };
   const BATEAUX = { 'Martin Pêcheur': 'Martin-Pêcheur', 'Pic Vert': 'Pic Vert' };
+  const DEUX = 'les-deux';
+  const nomBateau = (b, defaut = 'Bateau à attribuer') => BATEAUX[b] || (b === DEUX ? 'Les deux bateaux' : defaut);
+  const bateauxDe = b => b === DEUX ? Object.keys(BATEAUX) : BATEAUX[b] ? [b] : [];
   const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
   const el = id => document.getElementById(id);
@@ -31,7 +34,7 @@
   const nomClient = r => `${r.prenom || ''} ${(r.nom || '').toUpperCase()}`.trim() || 'Sans nom';
   const prix = r => Number(r.totalPrice) || 0;
   const paye = r => Number(r.acompte) || 0;
-  const classeBateau = r => r.bateau === 'Martin Pêcheur' ? 'resa--martin' : r.bateau === 'Pic Vert' ? 'resa--pic' : '';
+  const classeBateau = r => r.bateau === 'Martin Pêcheur' ? 'resa--martin' : r.bateau === 'Pic Vert' ? 'resa--pic' : r.bateau === DEUX ? 'resa--deux' : '';
 
   const auth = firebase.auth();
   let reservations = [];
@@ -56,7 +59,7 @@
     reservations.forEach(r => {
       const statut = r.status === 'confirmed' ? 'confirme' : (r.status || 'pending') === 'pending' ? 'attente' : null;
       if (statut && r.date && FORMULES[r.formule]) {
-        voulu.set(r.id, { date: r.date, formule: r.formule, bateau: BATEAUX[r.bateau] ? r.bateau : 'indifferent', statut });
+        voulu.set(r.id, { date: r.date, formule: r.formule, bateau: BATEAUX[r.bateau] || r.bateau === DEUX ? r.bateau : 'indifferent', statut });
       }
     });
     const lot = db.batch();
@@ -200,9 +203,9 @@
   // Deux réservations actives du même bateau, le même jour, dont les horaires se chevauchent
   function conflits() {
     const ids = new Set();
-    const actives = reservations.filter(r => r.status !== 'cancelled' && BATEAUX[r.bateau] && FORMULES[r.formule]);
+    const actives = reservations.filter(r => r.status !== 'cancelled' && bateauxDe(r.bateau).length && FORMULES[r.formule]);
     actives.forEach((a, i) => actives.slice(i + 1).forEach(b => {
-      if (a.date !== b.date || a.bateau !== b.bateau) return;
+      if (a.date !== b.date || !bateauxDe(a.bateau).some(x => bateauxDe(b.bateau).includes(x))) return;
       const fa = FORMULES[a.formule], fb = FORMULES[b.formule];
       if (fa.debut < fb.fin && fb.debut < fa.fin) { ids.add(a.id); ids.add(b.id); }
     }));
@@ -228,7 +231,7 @@
         <div class="jour__tete"><span>${d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</span><button data-ajout="${cle}" aria-label="Ajouter une réservation ce jour">＋</button></div>
         <div class="jour__corps">${duJour.map(r => `<button class="resa ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}">
           <strong>${esc(horaire(r))}</strong>${esc(nomClient(r))} · ${esc(r.nb || '?')} pers.<br>
-          ${esc((FORMULES[r.formule] || {}).nom || r.formule || '')} · ${esc(BATEAUX[r.bateau] || 'Bateau à attribuer')}
+          ${esc((FORMULES[r.formule] || {}).nom || r.formule || '')} · ${esc(nomBateau(r.bateau))}
           ${r.status === 'pending' ? '<br><span class="badge badge--pending">En attente</span>' : ''}
           ${enConflit.has(r.id) ? '<br><span class="resa__conflit">⚠ Bateau déjà pris sur ce créneau</span>' : ''}
         </button>`).join('') || '<div class="jour__vide">Aucune sortie</div>'}</div>
@@ -255,7 +258,7 @@
         .sort((a, b) => ((FORMULES[a.formule] || {}).debut || 0) - ((FORMULES[b.formule] || {}).debut || 0));
       html += `<div class="jour jour--mini${cle === auj ? ' jour--auj' : ''}${horsMois ? ' jour--hors' : ''}">
         <div class="jour__tete"><span>${d.getDate()}</span><button data-ajout="${cle}" aria-label="Ajouter une réservation ce jour">＋</button></div>
-        <div class="jour__corps">${duJour.map(r => `<button class="resa resa--mini ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}" title="${esc(horaire(r) + ' · ' + nomClient(r) + ' · ' + (r.nb || '?') + ' pers. · ' + (BATEAUX[r.bateau] || 'Bateau à attribuer'))}">
+        <div class="jour__corps">${duJour.map(r => `<button class="resa resa--mini ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}" title="${esc(horaire(r) + ' · ' + nomClient(r) + ' · ' + (r.nb || '?') + ' pers. · ' + nomBateau(r.bateau))}">
           <strong>${esc(heure((FORMULES[r.formule] || {}).debut || 0))}${enConflit.has(r.id) ? ' ⚠' : ''}</strong>${esc(nomClient(r))}
         </button>`).join('')}</div>
       </div>`;
@@ -319,7 +322,7 @@
       const reste = prix(r) - paye(r);
       return `<button class="ligne" data-id="${esc(r.id)}">
         <span><strong>${esc(nomClient(r))}</strong><small>${esc(r.tel || r.email || '')}</small></span>
-        <span>${r.date ? esc(deIso(r.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : 'Sans date'}<small>${esc((FORMULES[r.formule] || {}).nom || '')} · ${esc(horaire(r))} · ${esc(r.nb || '?')} pers. · ${esc(BATEAUX[r.bateau] || 'bateau à attribuer')}</small></span>
+        <span>${r.date ? esc(deIso(r.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : 'Sans date'}<small>${esc((FORMULES[r.formule] || {}).nom || '')} · ${esc(horaire(r))} · ${esc(r.nb || '?')} pers. · ${esc(nomBateau(r.bateau, 'bateau à attribuer'))}</small></span>
         <span><span class="badge badge--${esc(r.status || 'pending')}">${esc(STATUTS[r.status || 'pending'] || '')}</span></span>
         <span class="ligne__prix">${euro(prix(r))}<small>${r.status === 'cancelled' ? '' : reste > 0 ? 'reste ' + euro(reste) : 'soldé'}</small></span>
       </button>`;
@@ -411,7 +414,7 @@
     const nb = Number(el('r-nb').value) || 1;
     const ids = [...el('r-options').querySelectorAll('input:checked')].map(c => c.value);
     const options = ids.reduce((s, id) => s + OPTIONS[id].prix * (OPTIONS[id].forfait ? 1 : nb), 0);
-    const base = (FORMULES[el('r-formule').value] || {}).prix || 0;
+    const base = ((FORMULES[el('r-formule').value] || {}).prix || 0) * (el('r-bateau').value === DEUX ? 2 : 1);
     const rem = remiseFiche();
     const montantRemise = Math.round(base * rem.pct) / 100;
     const calc = base - montantRemise + options;
@@ -432,13 +435,13 @@
   function majMessage(montant, total) {
     const formule = FORMULES[el('r-formule').value] || {};
     const date = el('r-date').value;
-    const bateau = BATEAUX[el('r-bateau').value];
+    const bateau = el('r-bateau').value === DEUX ? ', à bord de nos deux bateaux' : BATEAUX[el('r-bateau').value] ? ', à bord du ' + BATEAUX[el('r-bateau').value] : '';
     const lien = el('r-lien').value.trim();
     const solde = choisi('r-demande') === 'solde';
     const lignes = [
       `Bonjour ${el('r-prenom').value.trim() || ''},`.replace(' ,', ','),
       '',
-      `Merci pour votre réservation aux Barbecues Flottants : ${formule.nom || ''}${date ? ' le ' + deIso(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''}${formule.debut != null ? ` (${heure(formule.debut)} – ${heure(formule.fin)})` : ''}${bateau ? ', à bord du ' + bateau : ''}, pour ${el('r-nb').value || '?'} personnes.`,
+      `Merci pour votre réservation aux Barbecues Flottants : ${formule.nom || ''}${date ? ' le ' + deIso(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''}${formule.debut != null ? ` (${heure(formule.debut)} – ${heure(formule.fin)})` : ''}${bateau}, pour ${el('r-nb').value || '?'} personnes.`,
       '',
       solde
         ? `Pour régler le solde de ${euro(montant)}, voici votre lien de paiement sécurisé :`
@@ -471,7 +474,7 @@
     el('r-prenom').value = r.prenom || ''; el('r-nom').value = r.nom || '';
     el('r-tel').value = r.tel || ''; el('r-email').value = r.email || '';
     el('r-date').value = r.date || ''; el('r-formule').value = FORMULES[r.formule] ? r.formule : 'soiree';
-    el('r-bateau').value = BATEAUX[r.bateau] ? r.bateau : 'indifferent';
+    el('r-bateau').value = BATEAUX[r.bateau] || r.bateau === DEUX ? r.bateau : 'indifferent';
     el('r-nb').value = r.nb || 4;
     el('r-options').querySelectorAll('input').forEach(c => { c.checked = (r.options || []).includes(c.value); });
     el('r-acompte').value = paye(r);

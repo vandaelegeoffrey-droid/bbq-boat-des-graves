@@ -13,6 +13,7 @@ window.Dispo = (function () {
     'journee':    [9, 17],
   };
   const BATEAUX = ['Martin Pêcheur', 'Pic Vert'];
+  const DEUX = 'les-deux';
   const NOMS = { 'Martin Pêcheur': 'Le Martin-Pêcheur', 'Pic Vert': 'Le Pic Vert' };
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const FIN_SAISON_MOIS = 9; // octobre (0 = janvier)
@@ -36,7 +37,8 @@ window.Dispo = (function () {
   function libres(date, formule, avecAttente) {
     const occ = duJour(date, avecAttente).filter(o => chevauche(o.formule, formule));
     const pris = new Set(occ.filter(o => BATEAUX.includes(o.bateau)).map(o => o.bateau));
-    const sansBateau = occ.filter(o => !BATEAUX.includes(o.bateau)).length;
+    if (occ.some(o => o.bateau === DEUX)) BATEAUX.forEach(b => pris.add(b));
+    const sansBateau = occ.filter(o => !BATEAUX.includes(o.bateau) && o.bateau !== DEUX).length;
     return {
       nombre: Math.max(0, BATEAUX.length - pris.size - sansBateau),
       bateaux: BATEAUX.filter(b => !pris.has(b)),
@@ -47,6 +49,7 @@ window.Dispo = (function () {
     if (!date || !formule) return true;
     const l = libres(date, formule);
     if (l.nombre === 0) return false;
+    if (bateau === DEUX) return l.nombre >= 2;
     return !BATEAUX.includes(bateau) || l.bateaux.includes(bateau);
   }
 
@@ -55,6 +58,7 @@ window.Dispo = (function () {
     if (!date || !formule || !disponible(date, formule, bateau)) return false;
     const l = libres(date, formule, true);
     if (l.nombre === 0) return true;
+    if (bateau === DEUX) return l.nombre < 2;
     return BATEAUX.includes(bateau) && !l.bateaux.includes(bateau);
   }
 
@@ -110,6 +114,13 @@ window.Dispo = (function () {
     });
     const formule = (document.querySelector('input[name="bformule"]:checked') || {}).value;
     Array.from(el('bf-bateau').options).forEach(opt => {
+      if (opt.value === DEUX) {
+        const ok = !date || !formule || libres(date, formule).nombre >= 2;
+        const dem = ok && date && formule && libres(date, formule, true).nombre < 2;
+        opt.disabled = !ok;
+        opt.textContent = 'Les deux bateaux (jusqu\'à 20 personnes)' + (!ok ? ' (indisponible)' : dem ? ' (demande en cours)' : '');
+        return;
+      }
       if (!BATEAUX.includes(opt.value)) return;
       const pris = date && formule && !libres(date, formule).bateaux.includes(opt.value);
       const demande = !pris && date && formule && !libres(date, formule, true).bateaux.includes(opt.value);
@@ -122,13 +133,13 @@ window.Dispo = (function () {
     const plage = o => `${heure(HORAIRES[o.formule][0])} – ${heure(HORAIRES[o.formule][1])}`;
     const tri = (x, y) => HORAIRES[x.formule][0] - HORAIRES[y.formule][0];
     detail.innerHTML = BATEAUX.map(b => {
-      const siens = occ.filter(o => o.bateau === b).sort(tri);
+      const siens = occ.filter(o => o.bateau === b || o.bateau === DEUX).sort(tri);
       const conf = siens.filter(o => !estAttente(o)), att = siens.filter(estAttente);
       const parts = [];
       if (conf.length) parts.push(`<span class="dispo__pris">réservé ${conf.map(plage).join(', ')}</span>`);
       if (att.length) parts.push(`<span class="dispo__attente">demande en attente ${att.map(plage).join(', ')}</span>`);
       return `<div class="dispo__ligne"><strong>${NOMS[b]}</strong> : ${parts.length ? parts.join(' · ') : 'libre toute la journée'}</div>`;
-    }).join('') + occ.filter(o => !BATEAUX.includes(o.bateau)).sort(tri).map(o =>
+    }).join('') + occ.filter(o => !BATEAUX.includes(o.bateau) && o.bateau !== DEUX).sort(tri).map(o =>
       `<div class="dispo__ligne ${estAttente(o) ? 'dispo__attente' : 'dispo__pris'}">Un bateau (non attribué) : ${estAttente(o) ? 'demande en attente' : 'réservé'} ${plage(o)}</div>`).join('');
   }
 
