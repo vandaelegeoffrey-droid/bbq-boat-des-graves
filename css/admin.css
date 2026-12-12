@@ -52,7 +52,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .resa--mini { padding: 4px 6px; font-size: 0.74rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .resa.resa--mini strong { display: inline; font-size: 0.74rem; margin-right: 4px; }
 .jour { background: var(--blanc); border: 1px solid var(--bord); border-radius: 12px; min-height: 150px; display: flex; flex-direction: column; }
-.jour--auj { border: 2px solid var(--orange); }
+.jour--auj { border: 2px solid rgba(30, 138, 74, 0.55); background: rgba(30, 138, 74, 0.12); }
+.jour--auj .jour__tete { color: #17663a; }
 .jour__tete { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--bord); font-weight: 700; font-size: 0.85rem; text-transform: capitalize; }
 .jour__tete button { border: none; background: none; color: var(--orange-dark); font-size: 1.2rem; font-weight: 700; cursor: pointer; padding: 0 4px; }
 .jour__corps { padding: 6px; display: grid; gap: 6px; }
