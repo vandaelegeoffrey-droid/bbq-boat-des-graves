@@ -118,7 +118,7 @@
   document.querySelectorAll('[data-formule]').forEach(lien => {
     lien.addEventListener('click', () => {
       const radio = document.querySelector(`input[name="bformule"][value="${lien.dataset.formule}"]`);
-      if (radio) { radio.checked = true; majRecap(); }
+      if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
     });
   });
 

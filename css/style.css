@@ -196,10 +196,18 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .dispo__detail { margin-top: 10px; display: grid; gap: 4px; font-size: 0.86rem; }
 .dispo__ligne--pris, .dispo__pris { color: #b0301f; }
 .dispo__attente { color: #7d7268; font-style: italic; }
-.choix__boite--pris { background: rgba(214, 69, 50, 0.08); border-color: rgba(214, 69, 50, 0.45) !important; opacity: 0.75; cursor: not-allowed; }
+.choix__boite--pris { background: rgba(214, 69, 50, 0.08); border-color: rgba(214, 69, 50, 0.45) !important; cursor: not-allowed; }
+.choix__boite--pris > strong, .choix__boite--pris > span:not(.choix__bulle) { opacity: 0.7; }
 .choix__boite--attente { background: #eeeae6; border-color: #cfc8c0 !important; }
 .choix__boite--attente .choix__pris { color: #7d7268; }
 .choix__pris { display: block; font-style: normal; font-weight: 800; font-size: 0.72rem; color: #b0301f; text-transform: uppercase; letter-spacing: 0.05em; }
+.choix label { position: relative; }
+.choix__boite .choix__bulle { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); width: 250px; max-width: 80vw; z-index: 20; background: #2B2B2B; color: #fff; font-size: 0.8rem; font-weight: 500; line-height: 1.35; text-align: left; padding: 9px 11px; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); pointer-events: none; }
+.choix__boite .choix__bulle::after { content: ''; position: absolute; top: 100%; left: 28px; border: 6px solid transparent; border-top-color: #2B2B2B; }
+@media (hover: hover) { .choix label:hover .choix__bulle:not([hidden]) { display: block; } }
+.dispo__conseil { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(214, 69, 50, 0.08); border: 1px solid rgba(214, 69, 50, 0.4); color: #8f2717; font-size: 0.88rem; font-weight: 600; }
+.dispo__conseil[hidden] { display: none; }
+.cal__jour--complet { cursor: pointer; }
 
 /* Pied de page */
 .footer { background: var(--eau-dark); color: rgba(255, 255, 255, 0.9); padding: 44px 0 24px; font-size: 0.9rem; }
