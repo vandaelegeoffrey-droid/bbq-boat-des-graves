@@ -71,7 +71,7 @@
     occupation.forEach((_, id) => { if (!voulu.has(id)) { lot.delete(db.collection('occupation').doc(id)); n++; } });
     if (!n) return;
     synchroEnCours = true;
-    try { await lot.commit(); } catch (err) { toast('Mise à jour du planning public impossible : ' + err.message); }
+    try { await lot.commit(); } catch (err) { el('alerte-regles').hidden = false; toast('Mise à jour du planning public impossible : ' + err.message); }
     finally { synchroEnCours = false; }
   }
 
@@ -112,8 +112,9 @@
     if (!user) { reservations = []; occupation = null; return; }
     arretOccupation = db.collection('occupation').onSnapshot(snap => {
       occupation = new Map(snap.docs.map(d => [d.id, d.data()]));
+      el('alerte-regles').hidden = true;
       synchroniserOccupation();
-    }, err => console.warn('[Occupation]', err.message));
+    }, err => { console.warn('[Occupation]', err.message); el('alerte-regles').hidden = false; });
     arretEcoute = db.collection('reservations').onSnapshot(snap => {
       reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       chargees = true;
@@ -232,7 +233,7 @@
         <div class="jour__corps">${duJour.map(r => `<button class="resa ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}">
           <strong>${esc(horaire(r))}</strong>${esc(nomClient(r))} · ${esc(r.nb || '?')} pers.<br>
           ${esc((FORMULES[r.formule] || {}).nom || r.formule || '')} · ${esc(nomBateau(r.bateau))}
-          ${r.status === 'pending' ? '<br><span class="badge badge--pending">En attente</span>' : ''}
+          ${r.status === 'pending' || !r.status ? '<br><span class="badge badge--pending">En attente de validation</span>' : ''}
           ${enConflit.has(r.id) ? '<br><span class="resa__conflit">⚠ Bateau déjà pris sur ce créneau</span>' : ''}
         </button>`).join('') || '<div class="jour__vide">Aucune sortie</div>'}</div>
       </div>`;
@@ -258,7 +259,7 @@
         .sort((a, b) => ((FORMULES[a.formule] || {}).debut || 0) - ((FORMULES[b.formule] || {}).debut || 0));
       html += `<div class="jour jour--mini${cle === auj ? ' jour--auj' : ''}${horsMois ? ' jour--hors' : ''}">
         <div class="jour__tete"><span>${d.getDate()}</span><button data-ajout="${cle}" aria-label="Ajouter une réservation ce jour">＋</button></div>
-        <div class="jour__corps">${duJour.map(r => `<button class="resa resa--mini ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}" title="${esc(horaire(r) + ' · ' + nomClient(r) + ' · ' + (r.nb || '?') + ' pers. · ' + nomBateau(r.bateau))}">
+        <div class="jour__corps">${duJour.map(r => `<button class="resa resa--mini ${classeBateau(r)} resa--${esc(r.status || 'pending')}" data-id="${esc(r.id)}" title="${esc(((r.status || 'pending') === 'pending' ? 'EN ATTENTE · ' : '') + horaire(r) + ' · ' + nomClient(r) + ' · ' + (r.nb || '?') + ' pers. · ' + nomBateau(r.bateau))}">
           <strong>${esc(heure((FORMULES[r.formule] || {}).debut || 0))}${enConflit.has(r.id) ? ' ⚠' : ''}</strong>${esc(nomClient(r))}
         </button>`).join('')}</div>
       </div>`;
