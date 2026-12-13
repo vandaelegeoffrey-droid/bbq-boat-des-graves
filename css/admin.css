@@ -62,7 +62,8 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .resa--martin { border-left-color: var(--martin); background: rgba(232, 116, 59, 0.12); }
 .resa--deux { border-left-color: var(--martin); background: linear-gradient(90deg, rgba(232, 116, 59, 0.12), rgba(79, 163, 148, 0.16)); box-shadow: inset 5px 0 0 var(--pic); }
 .resa--pic { border-left-color: var(--pic); background: rgba(79, 163, 148, 0.14); }
-.resa--pending { border-left-style: dashed; }
+.resa.resa--pending { border-left-style: dashed; border-left-color: #a39a90; background: repeating-linear-gradient(135deg, rgba(120, 112, 104, 0.10) 0 6px, rgba(120, 112, 104, 0.18) 6px 12px); color: #6b5f55; }
+.alerte--regles { background: rgba(192, 57, 43, 0.1); border-color: rgba(192, 57, 43, 0.4); color: #8e2a1f; cursor: default; }
 .resa--cancelled { opacity: 0.45; text-decoration: line-through; }
 .resa strong { display: block; font-size: 0.86rem; }
 .resa__conflit { color: var(--danger); font-weight: 700; }
