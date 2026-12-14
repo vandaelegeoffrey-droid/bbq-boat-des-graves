@@ -333,54 +333,11 @@
   el('f-extra').addEventListener('click', () => { filtreExtra = null; rendreListe(); });
   el('liste').addEventListener('click', e => { const l = e.target.closest('[data-id]'); if (l) ouvrir(l.dataset.id); });
 
-  // ── Statistiques ──
+  // ── Statistiques (voir js/stats.js) ──
   function rendreStats() {
-    const annees = [...new Set(reservations.map(r => (r.date || '').slice(0, 4)).filter(Boolean).concat(String(new Date().getFullYear())))].sort();
-    const choix = el('s-annee');
-    const anCivil = String(new Date().getFullYear());
-    const avecResa = annees.filter(a => reservations.some(r => (r.date || '').startsWith(a)));
-    const courante = annees.includes(choix.value) ? choix.value : (avecResa.find(a => a >= anCivil) || anCivil);
-    choix.innerHTML = annees.map(a => `<option${a === courante ? ' selected' : ''}>${a}</option>`).join('');
-    const an = reservations.filter(r => (r.date || '').startsWith(courante) && r.status !== 'cancelled');
-    const somme = (l, f) => l.reduce((s, r) => s + f(r), 0);
-    const ca = somme(an, prix), encaisse = somme(an, paye);
-
-    const kpis = [
-      ['Réservations', an.length, () => true],
-      ['Chiffre d\'affaires', euro(ca), () => true],
-      ['Déjà encaissé', euro(encaisse), r => paye(r) > 0],
-      ['Reste à encaisser', euro(ca - encaisse), r => prix(r) - paye(r) > 0],
-    ];
-    el('kpis').innerHTML = kpis.map((k, i) => `<button class="kpi" data-kpi="${i}"><strong>${esc(k[1])}</strong><span>${esc(k[0])}</span></button>`).join('');
-    el('kpis').onclick = e => {
-      const b = e.target.closest('[data-kpi]'); if (!b) return;
-      const k = kpis[b.dataset.kpi];
-      detail(`${k[0]} ${courante}`, r => (r.date || '').startsWith(courante) && r.status !== 'cancelled' && k[2](r));
-    };
-
-    const parMois = MOIS.map((_, i) => an.filter(r => Number(r.date.slice(5, 7)) === i + 1));
-    const maxMois = Math.max(1, ...parMois.map(l => somme(l, prix)));
-    el('mois').innerHTML = parMois.map((l, i) => `<button class="rang" data-mois="${i}">
-      <span>${MOIS[i]}</span><span class="rang__barre"><i style="width:${somme(l, prix) / maxMois * 100}%"></i></span>
-      <span class="rang__val">${euro(somme(l, prix))} <small>· ${l.length} rés.</small></span></button>`).join('');
-    el('mois').onclick = e => {
-      const b = e.target.closest('[data-mois]'); if (!b) return;
-      const m = String(Number(b.dataset.mois) + 1).padStart(2, '0');
-      detail(`${MOIS[b.dataset.mois]} ${courante}`, r => (r.date || '').startsWith(`${courante}-${m}`) && r.status !== 'cancelled');
-    };
-
-    const maxF = Math.max(1, ...Object.keys(FORMULES).map(f => somme(an.filter(r => r.formule === f), prix)));
-    el('formules').innerHTML = Object.entries(FORMULES).map(([f, def]) => {
-      const l = an.filter(r => r.formule === f);
-      return `<button class="rang rang--large" data-formule="${f}"><span>${def.nom}</span><span class="rang__barre"><i style="width:${somme(l, prix) / maxF * 100}%"></i></span>
-        <span class="rang__val">${euro(somme(l, prix))} <small>· ${l.length} rés.</small></span></button>`;
-    }).join('');
-    el('formules').onclick = e => {
-      const b = e.target.closest('[data-formule]'); if (!b) return;
-      detail(`${FORMULES[b.dataset.formule].nom} ${courante}`, r => (r.date || '').startsWith(courante) && r.status !== 'cancelled' && r.formule === b.dataset.formule);
-    };
+    StatsBF.rendre({ reservations, FORMULES, OPTIONS, BATEAUX, DEUX, MOIS, STATUTS, esc, euro, iso, deIso, prix, paye, nomClient, nomBateau, detail, ouvrir });
   }
-  el('s-annee').addEventListener('change', rendreStats);
+  StatsBF.brancher(rendreStats);
   function detail(libelle, test) {
     filtreExtra = { libelle, test };
     el('f-rech').value = '';

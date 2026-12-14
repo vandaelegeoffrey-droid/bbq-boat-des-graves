@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261213">
+  <link rel="stylesheet" href="css/admin.css?v=20261214">
 </head>
 <body>
 
@@ -78,16 +78,53 @@
       </section>
 
       <section id="vue-stats" hidden>
-        <div class="outils">
-          <label for="s-annee">Année</label>
-          <select id="s-annee"></select>
-          <small>Hors réservations annulées. Touchez un chiffre pour voir les réservations concernées.</small>
+        <div class="outils outils--stats">
+          <span class="etiquette">Année</span>
+          <div class="annees" id="s-annees"></div>
+          <small>Hors réservations annulées (sauf l'indicateur Annulations). Touchez un chiffre, une barre ou une case pour voir les réservations concernées.</small>
         </div>
         <div class="kpis" id="kpis"></div>
-        <h2>Chiffre d'affaires par mois</h2>
-        <div id="mois"></div>
-        <h2>Par formule</h2>
-        <div id="formules"></div>
+
+        <h2>Chiffre d'affaires par mois <small>· touchez un mois pour l'ouvrir en calendrier</small></h2>
+        <div class="carte-stats">
+          <div class="legende-mois"><span><i class="sw sw--cur"></i>Année affichée</span><span><i class="sw sw--prev"></i>Année précédente</span></div>
+          <div id="mois"></div>
+        </div>
+
+        <h2>Pilotage</h2>
+        <div class="viz-grille">
+          <div class="viz large"><h3>📈 CA cumulé sur la saison</h3><p class="viz-aide">Pour voir si l'année est en avance ou en retard sur l'an dernier, à la même date (date de la sortie).</p><div id="viz-cumul"></div></div>
+          <div class="viz"><h3>🍽️ CA par formule</h3><p class="viz-aide">Ce qui rapporte le plus.</p><div id="viz-formules"></div></div>
+          <div class="viz"><h3>⛵ Par bateau</h3><p class="viz-aide">Répartition entre le Martin-Pêcheur et le Pic Vert.</p><div id="viz-bateaux"></div></div>
+          <div class="viz"><h3>📆 Jour de la sortie</h3><p class="viz-aide">Les jours qui rapportent, pour caler promos et présence.</p><div id="viz-jours"></div></div>
+          <div class="viz"><h3>⏱️ Anticipation des clients</h3><p class="viz-aide">Combien de temps avant leur sortie les clients réservent : le bon moment pour publier.</p><div id="viz-anticipation"></div></div>
+          <div class="viz"><h3>💳 Encaissements par moyen de paiement</h3><p class="viz-aide">Montants déjà encaissés (acomptes et soldes).</p><div id="viz-paiements"></div></div>
+          <div class="viz"><h3>🔗 Canal de réservation</h3><p class="viz-aide">Réservations directes ou apportées par un partenaire (code).</p><div id="viz-canal"></div></div>
+          <div class="viz"><h3>🧀 Options vendues</h3><p class="viz-aide">Plateaux, champagne, pétales… et ce qu'ils rapportent.</p><div id="viz-options"></div></div>
+          <div class="viz"><h3>👥 Clients</h3><p class="viz-aide">Fidélité et meilleurs clients de l'année. Touchez un client pour son historique.</p><div id="viz-clients"></div></div>
+        </div>
+
+        <h2>CA par formule et par mois</h2>
+        <div class="table-defile"><table class="matrice" id="s-matrice"></table></div>
+
+        <h2>Soldes à encaisser <small>· réservations confirmées à venir</small></h2>
+        <div class="table-defile"><table class="tableau" id="s-acomptes"></table></div>
+
+        <h2>Analyse personnalisée</h2>
+        <form class="filtres-analyse" id="a-form">
+          <div><label for="a-du">Du</label><input type="date" id="a-du"></div>
+          <div><label for="a-au">Au</label><input type="date" id="a-au"></div>
+          <div><label for="a-statut">Statut</label><select id="a-statut"><option value="">Tous (hors annulées)</option><option value="confirmed">Confirmée</option><option value="pending">En attente</option><option value="cancelled">Annulée</option></select></div>
+          <div><label for="a-moyen">Moyen de paiement</label><select id="a-moyen"><option value="">Tous</option><option value="especes">💵 Espèces</option><option value="tpe">💳 Carte</option><option value="lien">🔗 Lien</option><option value="virement">🏦 Virement</option><option value="_aucun">Non renseigné</option></select></div>
+          <div><label for="a-bateau">Bateau</label><select id="a-bateau"><option value="">Tous</option><option value="Martin Pêcheur">Martin-Pêcheur</option><option value="Pic Vert">Pic Vert</option><option value="les-deux">Les deux bateaux</option><option value="indifferent">À attribuer</option></select></div>
+          <div class="filtres-analyse__formules"><label>Formules</label><div class="puces-choix" id="a-formules"></div></div>
+          <div class="filtres-analyse__boutons"><button type="submit" class="b b--plein">Analyser</button><button type="reset" class="b">Réinitialiser</button></div>
+        </form>
+        <div id="a-resultat" hidden>
+          <div class="kpis kpis--analyse" id="a-resume"></div>
+          <div class="table-defile"><table class="tableau tableau--clic" id="a-table"></table></div>
+          <div class="pages" id="a-pages"></div>
+        </div>
       </section>
       <section id="vue-partenaires" hidden>
         <form class="partenaire-form" id="p-form">
@@ -191,6 +228,23 @@
     </form>
   </div>
 
+  <div class="fond fond--cal" id="s-cal" hidden>
+    <div class="cal-panneau" role="dialog" aria-labelledby="s-cal-titre">
+      <div class="cal-tete">
+        <button class="b" data-pas="-1" aria-label="Mois précédent">‹</button>
+        <h2 id="s-cal-titre"></h2>
+        <button class="b" data-pas="1" aria-label="Mois suivant">›</button>
+        <button class="b" data-fermer aria-label="Fermer">✕</button>
+      </div>
+      <div class="cal-resume" id="s-cal-resume"></div>
+      <div class="cal-grille" id="s-cal-grille"></div>
+      <div class="cal-pied">
+        <span>Touchez un jour pour voir ses réservations · survolez pour le détail</span>
+        <span class="cal-echelle">CA : faible <i class="niv-1"></i><i class="niv-2"></i><i class="niv-3"></i><i class="niv-4"></i> fort</span>
+        <button class="b" data-liste>📋 Liste du mois</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -198,6 +252,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
-  <script src="js/admin.js?v=20261213"></script>
+  <script src="js/stats.js?v=20261214"></script>
+  <script src="js/admin.js?v=20261214"></script>
 </body>
 </html>
