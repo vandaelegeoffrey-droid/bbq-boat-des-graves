@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261214">
+  <link rel="stylesheet" href="css/admin.css?v=20261214b">
 </head>
 <body>
 
@@ -73,6 +73,13 @@
             <option value="">Toutes les dates</option>
           </select>
           <span class="puce" id="f-extra" hidden></span>
+          <button type="button" class="b" id="sel-mode">🗑 Supprimer des réservations…</button>
+        </div>
+        <div class="selection" id="sel-barre" hidden>
+          <span id="sel-compte">Touchez les réservations à supprimer</span>
+          <button type="button" class="b" id="sel-tout">Tout sélectionner</button>
+          <button type="button" class="b b--rouge" id="sel-suppr" disabled>Supprimer définitivement</button>
+          <button type="button" class="b" id="sel-fin">Terminer</button>
         </div>
         <div id="liste"></div>
       </section>
@@ -222,7 +229,7 @@
         <textarea id="r-note" rows="2"></textarea>
       </div>
       <div class="fiche__pied">
-        <button type="button" class="b b--danger" id="fiche-suppr">Supprimer</button>
+        <button type="button" class="b b--danger" id="fiche-suppr">🗑 Supprimer définitivement</button>
         <button type="submit" class="b b--plein" id="fiche-ok">Enregistrer</button>
       </div>
     </form>
@@ -253,6 +260,6 @@
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
   <script src="js/stats.js?v=20261214"></script>
-  <script src="js/admin.js?v=20261214"></script>
+  <script src="js/admin.js?v=20261214b"></script>
 </body>
 </html>
