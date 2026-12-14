@@ -74,6 +74,13 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .ligne { display: grid; grid-template-columns: 1.4fr 1.5fr 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: var(--blanc); border: 1px solid var(--bord); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
 .ligne > span { min-width: 0; overflow-wrap: anywhere; }
 .ligne small { color: var(--gris); display: block; }
+.b--rouge { background: var(--danger); border-color: var(--danger); color: #fff; }
+.selection { position: sticky; top: 64px; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fdecea; border: 1.5px solid var(--danger); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.selection span { flex: 1; min-width: 180px; font-weight: 700; color: var(--danger); }
+.liste--selection .ligne { padding-left: 46px; position: relative; }
+.liste--selection .ligne::before { content: ''; position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border: 2px solid var(--bord); border-radius: 6px; background: var(--blanc); }
+.liste--selection .ligne--choisie { border-color: var(--danger); background: #fdecea; }
+.liste--selection .ligne--choisie::before { content: '✓'; background: var(--danger); border-color: var(--danger); color: #fff; font-size: 0.8rem; font-weight: 900; text-align: center; line-height: 16px; }
 .ligne__prix { text-align: right; font-weight: 700; }
 .vide { color: var(--gris); text-align: center; padding: 30px; }
 

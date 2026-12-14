@@ -319,9 +319,11 @@
     if (q) liste = liste.filter(r => [r.prenom, r.nom, r.tel, r.email].join(' ').toLowerCase().includes(q));
     const versPasse = quand === 'passe' && !filtreExtra;
     liste.sort((a, b) => (a.date || '').localeCompare(b.date || '') * (versPasse ? -1 : 1));
+    listeAffichee = liste.map(r => r.id);
+    el('liste').classList.toggle('liste--selection', modeSelection);
     el('liste').innerHTML = liste.map(r => {
       const reste = prix(r) - paye(r);
-      return `<button class="ligne" data-id="${esc(r.id)}">
+      return `<button class="ligne${selection.has(r.id) ? ' ligne--choisie' : ''}" data-id="${esc(r.id)}" ${modeSelection ? `aria-pressed="${selection.has(r.id)}"` : ''}>
         <span><strong>${esc(nomClient(r))}</strong><small>${esc(r.tel || r.email || '')}</small></span>
         <span>${r.date ? esc(deIso(r.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : 'Sans date'}<small>${esc((FORMULES[r.formule] || {}).nom || '')} · ${esc(horaire(r))} · ${esc(r.nb || '?')} pers. · ${esc(nomBateau(r.bateau, 'bateau à attribuer'))}</small></span>
         <span><span class="badge badge--${esc(r.status || 'pending')}">${esc(STATUTS[r.status || 'pending'] || '')}</span></span>
@@ -331,7 +333,59 @@
   }
   ['f-rech', 'f-statut', 'f-quand'].forEach(id => el(id).addEventListener('input', () => { filtreExtra = null; rendreListe(); }));
   el('f-extra').addEventListener('click', () => { filtreExtra = null; rendreListe(); });
-  el('liste').addEventListener('click', e => { const l = e.target.closest('[data-id]'); if (l) ouvrir(l.dataset.id); });
+  el('liste').addEventListener('click', e => {
+    const l = e.target.closest('[data-id]'); if (!l) return;
+    if (!modeSelection) { ouvrir(l.dataset.id); return; }
+    selection.has(l.dataset.id) ? selection.delete(l.dataset.id) : selection.add(l.dataset.id);
+    majSelection();
+  });
+
+  // ── Suppression définitive (une ou plusieurs réservations) ──
+  let modeSelection = false;
+  const selection = new Set();
+  let listeAffichee = [];
+  function majSelection() {
+    [...selection].forEach(id => { if (!reservations.some(r => r.id === id)) selection.delete(id); });
+    el('sel-barre').hidden = !modeSelection;
+    el('sel-mode').hidden = modeSelection;
+    el('sel-compte').textContent = selection.size ? `${selection.size} réservation${selection.size > 1 ? 's' : ''} sélectionnée${selection.size > 1 ? 's' : ''}` : 'Touchez les réservations à supprimer';
+    el('sel-suppr').disabled = !selection.size;
+    el('sel-tout').textContent = listeAffichee.length && listeAffichee.every(id => selection.has(id)) ? 'Tout désélectionner' : 'Tout sélectionner';
+    rendreListe();
+  }
+  el('sel-mode').addEventListener('click', () => { modeSelection = true; selection.clear(); majSelection(); });
+  el('sel-fin').addEventListener('click', () => { modeSelection = false; selection.clear(); majSelection(); });
+  el('sel-tout').addEventListener('click', () => {
+    const tout = listeAffichee.every(id => selection.has(id));
+    listeAffichee.forEach(id => tout ? selection.delete(id) : selection.add(id));
+    majSelection();
+  });
+  el('sel-suppr').addEventListener('click', async () => {
+    const ids = [...selection];
+    const noms = ids.map(id => reservations.find(r => r.id === id)).filter(Boolean)
+      .map(r => `• ${nomClient(r)} · ${r.date ? deIso(r.date).toLocaleDateString('fr-FR') : 'sans date'} · ${(FORMULES[r.formule] || {}).nom || ''}`);
+    if (!ids.length || !confirm(`Supprimer définitivement ${ids.length} réservation${ids.length > 1 ? 's' : ''} ?\n\n${noms.slice(0, 15).join('\n')}${noms.length > 15 ? `\n… et ${noms.length - 15} autres` : ''}\n\nCette action est irréversible : elles disparaîtront aussi du planning et des statistiques.`)) return;
+    el('sel-suppr').disabled = true;
+    try {
+      await supprimerDefinitivement(ids);
+      toast(`${ids.length} réservation${ids.length > 1 ? 's' : ''} supprimée${ids.length > 1 ? 's' : ''}`);
+      selection.clear(); modeSelection = false; majSelection();
+    } catch (err) {
+      toast('Suppression impossible : ' + err.message);
+      el('sel-suppr').disabled = false;
+    }
+  });
+  // Supprime les réservations et leur créneau dans la collection publique « occupation » (par lots de 200)
+  async function supprimerDefinitivement(ids) {
+    for (let i = 0; i < ids.length; i += 200) {
+      const lot = db.batch();
+      ids.slice(i, i + 200).forEach(id => {
+        lot.delete(db.collection('reservations').doc(id));
+        lot.delete(db.collection('occupation').doc(id));
+      });
+      await lot.commit();
+    }
+  }
 
   // ── Statistiques (voir js/stats.js) ──
   function rendreStats() {
@@ -487,9 +541,9 @@
   });
 
   el('fiche-suppr').addEventListener('click', async () => {
-    if (!enCours || !confirm('Supprimer définitivement cette réservation ? Pour garder une trace, passez-la plutôt en « Annulée ».')) return;
+    if (!enCours || !confirm('Supprimer définitivement cette réservation ? Elle disparaîtra du planning et des statistiques, sans retour possible.\n\nPour garder une trace, passez-la plutôt en « Annulée ».')) return;
     try {
-      await db.collection('reservations').doc(enCours).delete();
+      await supprimerDefinitivement([enCours]);
       toast('Réservation supprimée');
       fermer();
     } catch (err) {
