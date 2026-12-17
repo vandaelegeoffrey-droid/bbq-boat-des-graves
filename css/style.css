@@ -67,6 +67,7 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .hero__grille { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
 .hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); margin-bottom: 18px; }
 .hero h1 em { font-style: italic; color: var(--orange-dark); }
+.h1__sur { display: block; font-family: var(--corps); letter-spacing: 0.14em; line-height: 1.5; }
 .hero__signature { display: block; font: 600 1.6rem var(--accent); color: var(--orange-dark); margin-bottom: 4px; }
 .hero__texte { font-size: 1.08rem; color: var(--gris); max-width: 520px; margin-bottom: 26px; }
 .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
