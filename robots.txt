@@ -1,0 +1,7 @@
+# Les Barbecues Flottants : tout le site public est ouvert aux moteurs de recherche et aux assistants IA.
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /planning.html
+
+Sitemap: https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/sitemap.xml
