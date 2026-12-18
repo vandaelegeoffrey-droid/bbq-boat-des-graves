@@ -46,6 +46,13 @@
     return { formule, nb, nbBateaux, base, options, total: base + options, ids: cases.map(cb => cb.id) };
   }
 
+  // Pré-remplit l'occasion depuis les pages dédiées (?occasion=EVG / EVJF, etc.)
+  try {
+    const occ = new URLSearchParams(location.search).get('occasion');
+    const sel = el('bf-occasion');
+    if (occ && sel && Array.from(sel.options).some(o => o.value === occ)) sel.value = occ;
+  } catch (e) { /* sans effet */ }
+
   function majRecap() {
     const c = calcul();
     const date = dateInput.value;
