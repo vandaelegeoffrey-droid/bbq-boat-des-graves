@@ -242,3 +242,25 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
   .resa__form { padding: 20px; }
   .hero__faits { gap: 18px; }
 }
+
+/* Pages par occasion */
+.ariane { font-size: 0.82rem; color: var(--gris); margin-bottom: 12px; }
+.ariane a { color: var(--orange-dark); text-decoration: none; }
+.exclu { display: inline-block; background: var(--blanc); border: 1.5px solid var(--soleil); color: var(--orange-dark); font-weight: 700; font-size: 0.88rem; padding: 6px 14px; border-radius: 999px; margin: 0 0 18px; }
+.atouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.atout { background: var(--blanc); border-radius: var(--radius); padding: 22px; box-shadow: var(--ombre); }
+.atout__icone { font-size: 1.8rem; }
+.atout h3 { font-size: 1.12rem; margin: 8px 0 6px; }
+.atout p { color: var(--gris); font-size: 0.93rem; }
+.etapes { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; counter-reset: e; list-style: none; }
+.etapes li { counter-increment: e; background: var(--blanc); border-radius: 14px; padding: 16px 18px 16px 62px; position: relative; color: var(--gris); }
+.etapes li::before { content: counter(e); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.etapes strong { color: var(--texte); }
+.liens-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.lien-carte { background: var(--blanc); border-radius: 14px; padding: 18px 20px; text-decoration: none; color: var(--texte); box-shadow: var(--ombre); transition: transform 0.15s; display: block; }
+.lien-carte:hover { transform: translateY(-2px); }
+.lien-carte strong { display: block; font: 700 1.05rem var(--titre); color: var(--orange-dark); margin-bottom: 4px; }
+.lien-carte span { font-size: 0.82rem; color: var(--gris); }
+.footer__grille--4 > div:first-child { max-width: 300px; }
+@media (max-width: 900px) { .atouts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .atouts { grid-template-columns: 1fr; } }
