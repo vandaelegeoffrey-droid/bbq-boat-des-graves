@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/</loc>
+    <loc>https://lesbarbecuesflottants.fr/</loc>
     <lastmod>2026-12-17</lastmod>
-    <image:image><image:loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/images/illustration-accueil.jpg</image:loc></image:image>
-    <image:image><image:loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/images/martin-pecheur.jpg</image:loc></image:image>
-    <image:image><image:loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/images/pic-vert.jpg</image:loc></image:image>
-    <image:image><image:loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/images/table-barbecue.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lesbarbecuesflottants.fr/images/illustration-accueil.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lesbarbecuesflottants.fr/images/martin-pecheur.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lesbarbecuesflottants.fr/images/pic-vert.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lesbarbecuesflottants.fr/images/table-barbecue.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/reglement.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/cgv.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/confidentialite.html</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://lesbarbecuesflottants.fr/reglement.html</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://lesbarbecuesflottants.fr/cgv.html</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://lesbarbecuesflottants.fr/confidentialite.html</loc><lastmod>2026-12-17</lastmod></url>
 </urlset>

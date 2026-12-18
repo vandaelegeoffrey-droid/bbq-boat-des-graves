@@ -4,4 +4,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /planning.html
 
-Sitemap: https://vandaelegeoffrey-droid.github.io/bbq-boat-des-graves/sitemap.xml
+Sitemap: https://lesbarbecuesflottants.fr/sitemap.xml
