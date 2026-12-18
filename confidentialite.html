@@ -101,7 +101,10 @@
 
       <h2>7. Cookies et services tiers</h2>
       <div class="cgv__bloc">
-        <p>Le site n'utilise pas de cookies publicitaires ni de suivi de visites. Les polices d'écriture sont chargées depuis les serveurs de Google Fonts, ce qui peut transmettre votre adresse IP à Google.</p>
+        <p>Le site n'utilise aucun cookie, ni publicitaire ni de suivi.</p>
+        <p><strong>Mesure d'audience.</strong> Pour savoir quelles pages sont consultées et si le site remplit son rôle, nous comptons les visites de façon anonyme : chaque page vue ajoute +1 à des totaux journaliers (page consultée, site d'origine, type d'appareil, système, navigateur, langue, pays approximatif déduit du fuseau horaire, heure, clics sur « Réserver » ou sur le téléphone, envoi d'une demande de réservation). Aucune adresse IP, aucun identifiant ni aucune information permettant de vous reconnaître n'est enregistré, et ces totaux ne sont ni croisés avec d'autres données ni transmis à des tiers. Seule une date de première visite est gardée dans votre navigateur, 13 mois au plus, pour distinguer les nouveaux visiteurs. Cette mesure, strictement limitée aux statistiques du site, est dispensée de consentement selon les recommandations de la CNIL. Vous pouvez vous y opposer à tout moment sur cet appareil : <a href="#" id="refus-mesure">ne plus compter mes visites</a>.</p>
+        <p id="refus-ok" hidden><strong>C'est noté : vos visites depuis ce navigateur ne sont plus comptées.</strong></p>
+        <p>Les polices d'écriture sont chargées depuis les serveurs de Google Fonts, ce qui peut transmettre votre adresse IP à Google.</p>
       </div>
 
       <h2>8. Sécurité</h2>
@@ -142,5 +145,13 @@
   <script>
     document.getElementById('burger').addEventListener('click', () => document.getElementById('menu').classList.toggle('ouvert'));
   </script>
+  <script>
+    document.getElementById('refus-mesure').addEventListener('click', e => {
+      e.preventDefault();
+      try { localStorage.setItem('bf_no_track', '1'); } catch (err) {}
+      document.getElementById('refus-ok').hidden = false;
+    });
+  </script>
+  <script src="js/visites.js?v=20261218" defer></script>
 </body>
 </html>

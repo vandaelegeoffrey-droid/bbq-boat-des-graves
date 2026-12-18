@@ -8,9 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=20261214b">
+  <link rel="stylesheet" href="css/admin.css?v=20261218">
 </head>
 <body>
+  <script>try { localStorage.setItem('bf_no_track', '1'); } catch (e) {}</script>
 
   <div class="login" id="login">
     <form class="login__carte" id="login-form">
@@ -32,6 +33,7 @@
         <button data-vue="planning" class="actif">Planning</button>
         <button data-vue="liste">Réservations</button>
         <button data-vue="stats">Statistiques</button>
+        <button data-vue="visites">Visites du site</button>
         <button data-vue="partenaires">Partenaires</button>
       </nav>
       <div class="barre__droite">
@@ -82,6 +84,22 @@
           <button type="button" class="b" id="sel-fin">Terminer</button>
         </div>
         <div id="liste"></div>
+      </section>
+
+      <section id="vue-visites" hidden>
+        <div class="outils outils--stats">
+          <span class="etiquette">Période</span>
+          <div class="annees" id="v-periodes">
+            <button data-p="7">7 jours</button><button data-p="30" class="actif">30 jours</button><button data-p="90">3 mois</button><button data-p="365">12 mois</button><button data-p="0">Depuis le début</button>
+          </div>
+          <span class="etiquette">Courbe par</span>
+          <div class="annees" id="v-pas">
+            <button data-pas="jour" class="actif">Jour</button><button data-pas="semaine">Semaine</button><button data-pas="mois">Mois</button>
+          </div>
+          <button class="b" id="v-rafraichir">↻ Actualiser</button>
+          <small>Comparaison avec la période précédente de même durée. Survolez un chiffre ou une barre pour le détail.</small>
+        </div>
+        <div id="v-contenu"></div>
       </section>
 
       <section id="vue-stats" hidden>
@@ -260,6 +278,7 @@
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
   <script src="js/stats.js?v=20261214"></script>
-  <script src="js/admin.js?v=20261214b"></script>
+  <script src="js/visites-stats.js?v=20261218"></script>
+  <script src="js/admin.js?v=20261218"></script>
 </body>
 </html>

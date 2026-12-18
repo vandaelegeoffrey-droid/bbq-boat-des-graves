@@ -20,6 +20,17 @@ service cloud.firestore {
                         && exists(/databases/$(database)/documents/reservations/$(id)));
       allow update, delete: if request.auth != null;
     }
+    // Mesure d'audience (js/visites.js) : un document par jour (visites/AAAA-MM-JJ)
+    // qui ne contient que des compteurs, sans aucune donnée personnelle.
+    // Le public peut seulement incrémenter le compteur du jour ; lecture = page de gestion.
+    match /visites/{jour} {
+      allow create, update: if jour.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && math.abs(request.time.toMillis()
+             - timestamp.date(int(jour.split('-')[0]), int(jour.split('-')[1]), int(jour.split('-')[2])).toMillis()) < 172800000
+        && request.resource.data.size() < 40
+        && request.resource.data.get('pv', 0) - (resource == null ? 0 : resource.data.get('pv', 0)) <= 1;
+      allow read, delete: if request.auth != null;
+    }
     // Le site vérifie un code partenaire précis, sans pouvoir lister les partenaires.
     match /partenaires/{code} {
       allow get: if true;

@@ -132,7 +132,8 @@
   });
   function montrer(vue) {
     document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('actif', b.dataset.vue === vue));
-    ['planning', 'liste', 'stats', 'partenaires'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
+    ['planning', 'liste', 'stats', 'visites', 'partenaires'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
+    if (vue === 'visites') VisitesBF.charger();
   }
 
   function rendre() { rendrePlanning(); rendreListe(); rendreStats(); rendrePartenaires(); }
@@ -392,6 +393,7 @@
     StatsBF.rendre({ reservations, FORMULES, OPTIONS, BATEAUX, DEUX, MOIS, STATUTS, esc, euro, iso, deIso, prix, paye, nomClient, nomBateau, detail, ouvrir });
   }
   StatsBF.brancher(rendreStats);
+  VisitesBF.brancher();
   function detail(libelle, test) {
     filtreExtra = { libelle, test };
     el('f-rech').value = '';
