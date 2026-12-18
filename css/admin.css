@@ -277,3 +277,22 @@ a.resa { display: block; text-decoration: none; color: inherit; border-left-colo
   .barre__droite { margin-left: 0; flex-basis: 100%; }
   .barre__droite .b { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.82rem; }
 }
+
+/* Visites du site */
+.kpis--visites { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kpis--visites .kpi { cursor: help; }
+.v-courbe { display: flex; align-items: stretch; gap: 3px; height: 220px; padding-top: 4px; }
+.v-courbe--heures { height: 160px; gap: 2px; }
+.v-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; border-radius: 6px; }
+.v-col:hover { background: rgba(232, 116, 59, 0.07); }
+.v-num { font-size: 0.62rem; font-weight: 700; color: var(--gris); height: 14px; white-space: nowrap; }
+.v-piste { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.v-barre { position: relative; width: 78%; max-width: 46px; min-height: 2px; background: var(--eau); border-radius: 4px 4px 0 0; }
+.v-barre.v-we { background: var(--orange); }
+.v-resa { position: absolute; top: 4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--blanc); z-index: 1; }
+.v-x { font-size: 0.66rem; color: var(--gris); height: 16px; margin-top: 3px; white-space: nowrap; }
+#vue-visites .outils .annees { margin-right: 10px; }
+@media (max-width: 860px) {
+  .kpis--visites { grid-template-columns: 1fr 1fr; }
+  .v-courbe { height: 180px; gap: 1px; }
+}

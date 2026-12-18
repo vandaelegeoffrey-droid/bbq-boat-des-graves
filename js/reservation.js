@@ -195,6 +195,7 @@
       dateInput.min = dateMin();
       note.textContent = '';
       majRecap();
+      if (window.bfTrack) { bfTrack('reservation_envoyee'); bfTrack('formule_' + c.formule); }
       message(`Demande bien reçue, ${prenom} ! Nous vous confirmons la date par email ou par téléphone sous 24 h.`, 'ok');
     } catch (err) {
       console.error('[Réservation]', err);
