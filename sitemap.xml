@@ -17,4 +17,10 @@
   <url><loc>https://lesbarbecuesflottants.fr/reglement.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://lesbarbecuesflottants.fr/cgv.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://lesbarbecuesflottants.fr/confidentialite.html</loc><lastmod>2026-12-17</lastmod></url>
+  <url>
+    <loc>https://lesbarbecuesflottants.fr/mentions-legales.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
 </urlset>
