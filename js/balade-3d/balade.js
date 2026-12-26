@@ -10,9 +10,11 @@ import { WebGLRenderer, PerspectiveCamera, Vector3 } from './three-r188.min.js';
 import { creerMonde, GLSL } from './monde.js';
 import { ACCUEIL, enAccueil } from './lieu.js';
 import { hasard } from './formes.js';
-import { FORMULES, MENUS, heureEcrite } from './offre.js?v=20261226c';
+import { FORMULES, MENUS, propose, heureEcrite } from './offre.js?v=20261226d';
 import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226c';
 import { creerConvives, OBJET } from './convives.js?v=20261226c';
+
+import { creerMusique } from './musique.js?v=20261226d';
 
 const $ = id => document.getElementById(id);
 const { sin, cos, PI, hypot, min, max, atan2, floor } = Math;
@@ -170,7 +172,13 @@ async function demarrer() {
     etape = i; $('titre').textContent = dit(ETAPES[i].titre); $('texte').textContent = dit(ETAPES[i].texte); etapes.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
     const r = $('etapes'), b = etapes[i]; r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: calme ? 'auto' : 'smooth' });
   }
-  const etat = () => { document.body.dataset.etat = reglages ? 'debut' : fini ? 'fin' : 'balade'; $('b-jouer').setAttribute('aria-label', joue ? 'Mettre en pause' : 'Reprendre'); $('b-jouer').textContent = joue ? '❚❚' : '▶'; $('b-suivant').disabled = etape === ETAPES.length - 1; $('b-avant').disabled = etape === 0; };
+  const etat = () => { document.body.dataset.etat = reglages ? 'debut' : fini ? 'fin' : 'balade'; $('b-jouer').setAttribute('aria-label', joue ? 'Mettre en pause' : 'Reprendre'); $('b-jouer').textContent = joue ? '❚❚' : '▶'; $('b-suivant').disabled = etape === ETAPES.length - 1; $('b-avant').disabled = etape === 0; ecouter(); };
+  // La musique accompagne la balade ; elle s'arrête en pause, dans le panneau des choix ou quand la page est cachée
+  const musique = creerMusique(); let son = true; try { son = localStorage.getItem('balade-son') !== 'non'; } catch { /* navigation privée */ }
+  const ecouter = () => { if (musique) musique.regler(son && commence && !reglages && !document.hidden && (joue || fini || calme)); };
+  const montrerSon = () => { $('b-son').setAttribute('aria-pressed', String(son)); $('b-son').title = son ? 'Couper la musique' : 'Remettre la musique'; }; montrerSon(); $('b-son').hidden = !musique;
+  $('b-son').onclick = () => { son = !son; try { localStorage.setItem('balade-son', son ? 'oui' : 'non'); } catch { /* navigation privée */ } montrerSon(); ecouter(); };
+  document.addEventListener('visibilitychange', ecouter);
   const recentrer = () => { lacet = tangage = 0; zoom = 1; };
   function aller(i, lancer = !calme) { i = borne(i, 0, ETAPES.length - 1); t = calme || !lancer ? ETAPES[i].pose : suite.find(q => q[0] === i)[1]; reglages = false; commence = true; joue = lancer && !calme; fini = calme && i === ETAPES.length - 1; saut = 1; recentrer(); afficher(i); etat(); }
   function choisir(b) { choix = b; for (const [k, id] of ['b-orange', 'b-vert'].entries()) $(id).setAttribute('aria-pressed', String(k === b)); saut = .6; try { sessionStorage.setItem('balade-bateau', b); } catch { /* navigation privée */ } }
@@ -181,14 +189,15 @@ async function demarrer() {
     menu = m; marquer(bMenus, MENUS, m); bateaux.forEach(b => b.servir(m)); $('l-reserver').href = `./?formule=${formule.id}${m.option ? '&option=' + m.option : ''}#reservation`; if (etape >= 0) afficher(etape); if (commence) saut = .6;
     try { sessionStorage.setItem('balade-menu', m.id); } catch { /* navigation privée */ }
   }
-  function choisirFormule(f, m = MENUS.find(q => q.id === f.menu)) {
+  function choisirFormule(f, m) {
+    if (!m || !propose(m, f)) m = MENUS.find(q => q.id === f.menu); bMenus.forEach((b, k) => { b.hidden = !propose(MENUS[k], f); });
     const q = suite.findLastIndex(b => b[1] <= t); formule = f; suite = montage(f); if (!fini) t = min(t, suite[q][2] - .1); marquer(bFormules, FORMULES, f); choisirMenu(m);
     try { sessionStorage.setItem('balade-formule', f.id); } catch { /* navigation privée */ }
   }
   const bFormules = pastilles('formules', FORMULES, f => choisirFormule(f)), bMenus = pastilles('menus', MENUS, m => choisirMenu(m));
   $('b-regler').onclick = () => { reglages = true; joue = false; $('b-debut').textContent = fini ? 'Revoir la balade' : 'Reprendre la balade'; etat(); $('b-debut').focus({ preventScroll: true }); };
   $('b-orange').onclick = () => choisir(0); $('b-vert').onclick = () => choisir(1);
-  $('b-debut').onclick = () => { if (calme) aller(commence ? etape : 1); else if (fini) aller(0); else { joue = true; reglages = false; recentrer(); etat(); } $('b-jouer').focus({ preventScroll: true }); if (!commence && window.bfTrack) window.bfTrack('debut_balade_3d'); commence = true; };
+  $('b-debut').onclick = () => { if (!commence && window.bfTrack) window.bfTrack('debut_balade_3d'); const reprise = commence; commence = true; if (calme) aller(reprise ? etape : 1); else if (fini) aller(0); else { joue = true; reglages = false; recentrer(); etat(); } $('b-jouer').focus({ preventScroll: true }); };
   $('b-revoir').onclick = () => aller(0); $('b-jouer').onclick = () => { if (calme) return aller(etape + 1); if (fini) return aller(0); joue = !joue; etat(); };
   $('b-suivant').onclick = () => aller(etape + 1); $('b-avant').onclick = () => aller(etape - 1);
   addEventListener('keydown', e => { if (e.target.closest('button,a') && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; if (e.key === ' ') { e.preventDefault(); (document.body.dataset.etat === 'debut' ? $('b-debut') : $('b-jouer')).click(); } if (e.key === 'ArrowRight') aller(etape + 1); if (e.key === 'ArrowLeft') aller(etape - 1); });
@@ -239,7 +248,7 @@ async function demarrer() {
   let garde = 0; try { garde = sessionStorage.getItem('balade-bateau') === '1' ? 1 : 0; } catch { /* navigation privée */ } if (/[?&]bateau=vert/.test(location.search)) garde = 1;
   const lu = (cle, liste) => { let v = new URLSearchParams(location.search).get(cle); try { v = v || sessionStorage.getItem('balade-' + cle); } catch { /* navigation privée */ } return liste.find(o => o.id === v); };
   choisir(garde); const fLue = lu('formule', FORMULES) || formule, mLu = lu('menu', MENUS); choisirFormule(fLue, mLu); saut = 0; afficher(0); etat();
-  if (new URLSearchParams(location.search).has('test')) window.balade = { a(s, l = 0, h = 0) { t = s; joue = false; fini = s >= FIN; reglages = false; lacet = l; tangage = h; zoom = 1; saut = 0; ambiance = s; U.uT.value = s; image3d(0); etat(); }, reglages() { reglages = true; etat(); }, choisir, duree: () => suite.reduce((n, [, a, b, v]) => n + (b - a) / v, 0), rendu, cam, bateau, sol, T };
+  if (new URLSearchParams(location.search).has('test')) window.balade = { a(s, l = 0, h = 0) { t = s; joue = false; fini = s >= FIN; reglages = false; lacet = l; tangage = h; zoom = 1; saut = 0; ambiance = s; U.uT.value = s; image3d(0); etat(); }, reglages() { reglages = true; etat(); }, choisir, musique, duree: () => suite.reduce((n, [, a, b, v]) => n + (b - a) / v, 0), rendu, cam, bateau, sol, T };
   else {
     let avant = 0, dernier = 0, lent = 0, suivies = 0, allege = 0;
     // Appareil qui peine : image moins fine et arbres détaillés moins loin, trois fois au plus

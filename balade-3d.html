@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
-  <link rel="stylesheet" href="css/balade-3d.css?v=20261226c">
+  <link rel="stylesheet" href="css/balade-3d.css?v=20261226d">
 </head>
 <body data-etat="debut">
   <canvas id="scene" aria-label="Balade en 3D sur le lac de Podensac, en bateau barbecue"></canvas>
@@ -33,6 +33,7 @@
   <header class="haut">
     <a class="retour" href="./" aria-label="Retour au site">←</a>
     <p class="marque">Les Barbecues Flottants</p>
+    <button type="button" class="son" id="b-son" aria-label="Musique" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="croix" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <div class="choix" role="group" aria-label="Votre bateau">
       <button type="button" id="b-orange" aria-pressed="true"><i style="background:#e8743b"></i><span>Le Martin-Pêcheur</span></button>
       <button type="button" id="b-vert" aria-pressed="false"><i style="background:#7fc4ac"></i><span>Le Pic Vert</span></button>
@@ -74,7 +75,7 @@
   <div id="attente"><img src="images/logo-icone.png" alt="" width="96" height="96"><p>On prépare les bateaux…</p></div>
   <noscript><p class="secours">Cette balade a besoin de JavaScript. <a href="./#bateaux">Voir les bateaux en images</a></p></noscript>
 
-  <script type="module" src="js/balade-3d/balade.js?v=20261226c"></script>
+  <script type="module" src="js/balade-3d/balade.js?v=20261226d"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>
 </html>

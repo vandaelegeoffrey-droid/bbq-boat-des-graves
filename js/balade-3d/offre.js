@@ -15,16 +15,16 @@ export const FORMULES = [
 ];
 
 // feu : on cuisine sur le grill (sinon il reste fermé) ; tasse : boissons du matin ; option : case cochée dans le formulaire
-// publie : false = le repas est prêt en 3D mais n'apparaît nulle part. Passer à true une fois le menu validé et mis en ligne.
-const TOUS = [
-  { id: 'grillades', publie: true, nom: 'Vos grillades', icone: '🍢', feu: true, titre: 'Vos grillades, au milieu du lac', texte: 'Le barbecue est au centre de la table : on cuisine, on trinque, on discute, tout en avançant.' },
-  { id: 'viande', publie: true, nom: 'Plateau viande', icone: '🥩', feu: true, option: 'bopt-viande', titre: 'Le plateau viande, prêt à griller', texte: 'Saucisse, merguez et brochette pour chacun, un accompagnement froid, les sauces et le pain. Vous n\'avez plus qu\'à griller.' },
-  { id: 'apero', publie: true, nom: 'Plateau apéro', icone: '🧀', option: 'bopt-apero', titre: 'Le plateau apéro, à partager', texte: 'Fromages, charcuterie, tapenades et pain, posés au milieu de la table. Il ne reste qu\'à trinquer.' },
-  { id: 'petit-dej', publie: true, nom: 'Petit déjeuner', icone: '🥐', tasse: true, option: 'bopt-petit-dej', titre: 'Le petit déjeuner sur l\'eau', texte: 'Viennoiseries, jus de fruits, café ou thé : le lac se réveille autour de vous.' },
-  { id: 'burger', publie: false, nom: 'Menu burger', icone: '🍔', feu: true, titre: 'Vos burgers, à composer à bord', texte: 'Les steaks grillent au centre de la table, chacun garnit son burger comme il l\'aime.' },
-  { id: 'pizza', publie: false, nom: 'Menu pizza', icone: '🍕', feu: true, titre: 'Vos pizzas, cuites sur l\'eau', texte: 'Chacun garnit sa petite pizza, puis elle cuit sur la pierre, au centre de la table.' },
+// creneaux : les seuls créneaux où ce repas est proposé (tous si absent)
+export const MENUS = [
+  { id: 'grillades', nom: 'Vos grillades', icone: '🍢', feu: true, titre: 'Vos grillades, au milieu du lac', texte: 'Le barbecue est au centre de la table : on cuisine, on trinque, on discute, tout en avançant.' },
+  { id: 'viande', nom: 'Plateau viande', icone: '🥩', feu: true, option: 'bopt-viande', titre: 'Le plateau viande, prêt à griller', texte: 'Saucisse, merguez et brochette pour chacun, un accompagnement froid, les sauces et le pain. Vous n\'avez plus qu\'à griller.' },
+  { id: 'apero', nom: 'Plateau apéro', icone: '🧀', option: 'bopt-apero', titre: 'Le plateau apéro, à partager', texte: 'Fromages, charcuterie, tapenades et pain, posés au milieu de la table. Il ne reste qu\'à trinquer.' },
+  { id: 'petit-dej', nom: 'Petit déjeuner', icone: '🥐', tasse: true, option: 'bopt-petit-dej', titre: 'Le petit déjeuner sur l\'eau', texte: 'Viennoiseries, jus de fruits, café ou thé : le lac se réveille autour de vous.' },
+  { id: 'burger', creneaux: ['midi', 'soiree'], nom: 'Menu hamburger', icone: '🍔', feu: true, titre: 'Vos hamburgers, à composer à bord', texte: 'Les steaks grillent au centre de la table, chacun garnit son hamburger comme il l\'aime.' },
+  { id: 'pizza', creneaux: ['midi', 'soiree'], nom: 'Menu pizza', icone: '🍕', feu: true, titre: 'Vos pizzas, cuites sur l\'eau', texte: 'Chacun garnit sa petite pizza, puis elle cuit sur la pierre, au centre de la table.' },
 ];
-export const MENUS = TOUS.filter(m => m.publie);
+export const propose = (menu, formule) => !menu.creneaux || menu.creneaux.includes(formule.id);
 
 /** 17.75 → « 17 h 45 », arrondi à cinq minutes. */
 export function heureEcrite(h) { const m = Math.round(h * 12) * 5, r = m % 60; return `${Math.floor(m / 60)} h${r ? ' ' + String(r).padStart(2, '0') : ''}`; }
