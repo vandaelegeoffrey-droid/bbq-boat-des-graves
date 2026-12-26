@@ -9,7 +9,7 @@ import {
   PlaneGeometry, SphereGeometry, ShaderMaterial, Mesh, Matrix4, Vector2, Vector3, Vector4, TextureLoader, CanvasTexture, DoubleSide, DynamicDrawUsage,
 } from './three-r188.min.js';
 import { maille, hasard, textureFeuillage, arbreFeuillu, arbreLointain, touffe, village, OBJETS } from './formes.js';
-import { LIEU, ACCUEIL, CHEMIN, ACCES, RAMPE, CHEMIN_9_10, ENTREE, enAccueil } from './lieu.js?v=20261226e';
+import { LIEU, ACCUEIL, CHEMIN, ACCES, RAMPE, CHEMIN_9_10, ENTREE, enAccueil } from './lieu.js?v=20261226f';
 
 const V = '20261226';
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -31,7 +31,7 @@ export async function creerMonde({ rendu, cam, tactile }) {
   const scene = new Scene(), miroir = new PerspectiveCamera();
   const [px0, pz0, px1, pz1] = T.pres;
   const U = {
-    uT: { value: 0 }, uMiroir: { value: 0 }, uLac: { value: T.lac }, uSoleil: { value: new Vector3(-.5, .68, .53).normalize() }, uSoir: { value: 0 },
+    uT: { value: 0 }, uMiroir: { value: 0 }, uLac: { value: T.lac }, uSoleil: { value: new Vector3(-.5, .68, .53).normalize() }, uSoir: { value: 0 }, uClair: { value: new Vector4(1e4, 1e4, 1, 0) },
     uBateau: { value: [new Vector4(1e4, 1e4, 0, 0), new Vector4(1e4, 1e4, 0, 0)] },
     uSol: { value: sol0 }, uPres: { value: solLac }, uBoite: { value: [px0, pz0, px1, pz1] }, uDemi: { value: T.demi },
   };
@@ -91,8 +91,8 @@ export async function creerMonde({ rendu, cam, tactile }) {
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const k = j * nx + i; if (porteEau[k] | porteEau[k + 1] | porteEau[k + nx] | porteEau[k + nx + 1]) { const a = T.x[i], b = T.x[i + 1], c = T.z[j], d = T.z[j + 1], y = T.lac; p.push(a, y, c, a, y, d, b, y, c, b, y, c, a, y, d, b, y, d); } }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3));
     maillageLac = ajouter(g, mat({
-      uniforms: uEau, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
-      fragmentShader: `${GLSL} uniform sampler2D uReflet; uniform vec2 uEcran; varying vec3 vP;
+      depthWrite: false, uniforms: uEau, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+      fragmentShader: `${GLSL} uniform sampler2D uReflet; uniform vec2 uEcran; uniform vec4 uClair; varying vec3 vP;
         // autour de chaque bateau : petits ronds serrés contre la coque, et sillage en éventail derrière (uBateau = x, z, cap, vitesse)
         float sillage(vec2 p){ float s=0.; for(int i=0;i<2;i++){ vec4 b=uBateau[i]; vec2 q=p-b.xy; float d=length(q), av=dot(q,vec2(cos(b.z),sin(b.z))), co=abs(dot(q,vec2(-sin(b.z),cos(b.z)))), v=min(1.,b.w*.6);
             s+=sin(d*5.-uT*3.)*exp(-max(0.,d-2.2)*.55)*(.12+.25*v);
@@ -103,11 +103,14 @@ export async function creerMonde({ rendu, cam, tactile }) {
           vec3 ciel=texture2D(uReflet,clamp(uv,.002,.998)).rgb;
           float f=.07+.86*pow(1.-clamp(v.y+(n.x+n.y)*.05*loin,0.,1.),3.2);
           vec3 fond=mix(vec3(.14,.26,.18),vec3(.21,.37,.26),bruit(p*.02+3.)); fond*=(.92+.16*o*.6)*mix(vec3(1.),vec3(1.05,.82,.72),uSoir);
+          if(uClair.w>0.){ float k=uClair.w*smoothstep(uClair.z,uClair.z*.25,distance(p,uClair.xy)), e=pow(1.-abs(sin(p.x*3.+uT*.7+5.*bruit(p*2.2+uT*.25))),5.); fond=mix(fond,vec3(.30,.45,.31)*(.86+.2*bruit(p*2.3))+vec3(.10,.12,.07)*e,k*.8); f*=1.-.45*k; }      // eau claire là où l'on observe les poissons
           vec3 c=mix(fond,ciel,f);
-          vec3 N=normalize(vec3(-n.x*.5,1.,-n.y*.5)); c+=mix(vec3(1.,.95,.8),vec3(1.,.72,.38),uSoir)*pow(max(0.,dot(N,normalize(v+uSoleil))),mix(420.,150.,uSoir))*.6*loin;
+          vec3 N=normalize(vec3(-n.x*.5,1.,-n.y*.5)); c+=mix(vec3(1.,.95,.8),vec3(1.,.72,.38),uSoir)*pow(max(0.,dot(N,normalize(v+uSoleil))),mix(420.,150.,uSoir))*.6*loin*(1.-.75*uClair.w);
           for(int i=0;i<2;i++) c*=1.-.38*smoothstep(3.1,1.9,distance(p,uBateau[i].xy));
           gl_FragColor=vec4(voile(c,vP),1.); }`,
-    }));
+    }), -3);
+    // l'eau d'abord, les poissons par-dessus (nature.js, rang -2), puis la profondeur de l'eau seule : le reste du décor passe devant eux
+    maillageLac.add(new Mesh(g, mat({ colorWrite: false, vertexShader: 'void main(){ gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' }))); maillageLac.children[0].frustumCulled = false; maillageLac.children[0].renderOrder = -1;
     ajouter(new PlaneGeometry(2 * T.demi, 2 * T.demi).rotateX(-Math.PI / 2).translate(0, T.garonne, 0), mat({
       vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
       fragmentShader: `${GLSL} varying vec3 vP; void main(){ if(uMiroir>.5) discard; vec3 v=normalize(cameraPosition-vP); float o=fbm(vP.xz*vec2(.05,.08)+uT*.05); float f=.1+.75*pow(1.-max(0.,v.y),3.);
@@ -221,11 +224,6 @@ export async function creerMonde({ rendu, cam, tactile }) {
     const { cap, lac, passerelle: w } = ACCUEIL, en = (u, n) => { const q = enAccueil(u, n); return [q.x, q.z]; }, h0 = sol(...en(0, 0));
     for (const [nom, u, n, a, ...o] of ACCUEIL.objets) auSol(nom, ...en(u, n), cap + a, ...o);
     for (const [pays, u] of ACCUEIL.drapeaux) { const [x, z] = en(u, -2.1), o = poser(forme('drapeau', pays), x, h0 + 1.75, z, cap + Math.PI * .5 - .5); o.rotation.z = -.16; }
-    {   // l'étal des cartes cadeaux et son enseigne
-      const b = ACCUEIL.boutique, [x, z] = en(b.u, b.n), o = auSol('boutique', x, z, cap + b.cap), c = document.createElement('canvas'); c.width = 1024; c.height = 176; const q = c.getContext('2d');
-      const peindre = () => { q.fillStyle = '#b4501e'; q.fillRect(0, 0, 1024, 176); q.fillStyle = '#fff4e6'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '700 104px Fraunces, Georgia, serif'; q.fillText('Cartes cadeaux', 512, 94, 960); }; peindre();
-      const t = new CanvasTexture(c); t.anisotropy = 8; if (document.fonts) document.fonts.load('700 104px Fraunces').then(() => { peindre(); t.needsUpdate = true; }).catch(() => {}); const s = new Mesh(new PlaneGeometry(2.3, .395), mat({ uniforms: { uTexte: { value: t } }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }', fragmentShader: `${GLSL} uniform sampler2D uTexte; varying vec2 vU; varying vec3 vP; void main(){ gl_FragColor=vec4(voile(texture2D(uTexte,vU).rgb,vP),1.); }` })); s.position.set(0, .46, .342); o.add(s);
-    }
     auSol('sanitaires', ACCUEIL.sanitaires.x, ACCUEIL.sanitaires.z, ACCUEIL.sanitaires.cap); auSol('tronc', ACCUEIL.arbre.x, ACCUEIL.arbre.z, 0, .62, 9, .03, .5);
     for (const [x, z, h, g] of ACCUEIL.saules) auSol('saule', x, z, g, h, g);
     const [px, pz] = en(w.u, w.n), hp = sol(px, pz); poser(forme('passerelle', w.longueur, hp - T.lac - .42), px, hp, pz, lac);

@@ -33,7 +33,7 @@
 
 ## Pages
 - [Accueil, formules et réservation](https://lesbarbecuesflottants.fr/): présentation, bateaux, tarifs, questions fréquentes, formulaire.
-- [Balade en 3D](https://lesbarbecuesflottants.fr/balade-3d.html): visite animée de la sortie, du lac vu du ciel à l'embarquement et au tour sur l'eau (illustration non contractuelle).
+- [Balade en 3D](https://lesbarbecuesflottants.fr/balade-3d.html): visite animée de la sortie, du lac vu du ciel à l'embarquement, au tour sur l'eau et à l'observation des oiseaux et des poissons (illustration non contractuelle).
 - [Carte cadeau](https://lesbarbecuesflottants.fr/carte-cadeau.html): montant au choix, demande en ligne, puis lien de paiement sécurisé envoyé au client.
 - [Qui sommes-nous](https://lesbarbecuesflottants.fr/qui-sommes-nous.html): Pauline Vandaele, fondatrice, entreprise locale des Graves.
 - [Règlement à bord](https://lesbarbecuesflottants.fr/reglement.html): sécurité, alcool, horaires, caution.
