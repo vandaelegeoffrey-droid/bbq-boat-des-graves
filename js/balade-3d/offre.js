@@ -7,11 +7,11 @@
 // film : secondes passées à table puis en balade ; lumiere : direction du soleil au départ et au retour ;
 // soir : couleur de la lumière au départ et au retour (0 plein jour, 1 coucher de soleil) ; menu : repas proposé d'office
 export const FORMULES = [
-  { id: 'petit-dej', nom: 'Petit déjeuner', icone: '☕', duree: '1 h 30', debut: 9, fin: 10.5, film: [5, 4], menu: 'petit-dej', soir: [.4, .1], lumiere: [[.80, .42, .30], [.62, .60, .45]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la fraîcheur du matin.' },
-  { id: 'midi', nom: 'Déjeuner', icone: '🍽️', duree: '3 h', debut: 11.5, fin: 14.5, film: [7, 5.5], menu: 'grillades', soir: [0, 0], lumiere: [[.25, .80, .50], [-.45, .72, .53]], final: 'Tout au bout, plus rien que les arbres et l\'eau. L\'endroit parfait pour le café.' },
-  { id: 'apres-midi', nom: 'Apéro', icone: '🥂', duree: '2 h', debut: 15.5, fin: 17.5, film: [5.5, 4.5], menu: 'apero', soir: [.05, .3], lumiere: [[-.55, .62, .50], [-.80, .48, .15]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la douceur de l\'après-midi.' },
-  { id: 'soiree', nom: 'Soirée', icone: '🌅', duree: '3 h', debut: 18, fin: 21, film: [7, 5.5], menu: 'grillades', soir: [.15, 1], lumiere: [[-.70, .58, .30], [-.80, .30, -.42]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la lumière du soir.' },
-  { id: 'journee', nom: 'Journée', icone: '🌞', duree: '8 h', debut: 9, fin: 17, film: [9, 8], menu: 'grillades', soir: [.35, .15], lumiere: [[.80, .42, .30], [-.75, .52, .30]], final: 'Tout au bout, plus rien que les arbres et l\'eau. Une journée entière pour en profiter.' },
+  { id: 'petit-dej', nom: 'Petit déjeuner', icone: '☕', duree: '1 h 30', debut: 9, fin: 10.5, film: [5, 3.5], menu: 'petit-dej', soir: [.4, .1], lumiere: [[.80, .42, .30], [.62, .60, .45]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la fraîcheur du matin.' },
+  { id: 'midi', nom: 'Déjeuner', icone: '🍽️', duree: '3 h', debut: 11.5, fin: 14.5, film: [6.5, 4], menu: 'grillades', soir: [0, 0], lumiere: [[.25, .80, .50], [-.45, .72, .53]], final: 'Tout au bout, plus rien que les arbres et l\'eau. L\'endroit parfait pour le café.' },
+  { id: 'apres-midi', nom: 'Apéro', icone: '🥂', duree: '2 h', debut: 15.5, fin: 17.5, film: [5.5, 3.5], menu: 'apero', soir: [.05, .3], lumiere: [[-.55, .62, .50], [-.80, .48, .15]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la douceur de l\'après-midi.' },
+  { id: 'soiree', nom: 'Soirée', icone: '🌅', duree: '3 h', debut: 18, fin: 21, film: [6.5, 4], menu: 'grillades', soir: [.15, 1], lumiere: [[-.70, .58, .30], [-.80, .30, -.42]], final: 'Tout au bout, plus rien que les arbres, l\'eau et la lumière du soir.' },
+  { id: 'journee', nom: 'Journée', icone: '🌞', duree: '8 h', debut: 9, fin: 17, film: [7.5, 5], menu: 'grillades', soir: [.35, .15], lumiere: [[.80, .42, .30], [-.75, .52, .30]], final: 'Tout au bout, plus rien que les arbres et l\'eau. Une journée entière pour en profiter.' },
 ];
 
 // feu : on cuisine sur le grill (sinon il reste fermé) ; tasse : boissons du matin ; option : case cochée dans le formulaire

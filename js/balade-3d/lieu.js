@@ -78,15 +78,6 @@ export const LIEU = {
     m.boite(-2.4, .05, 1.96, .95, 2, .04, fonce(PIN, .62)); m.boite(-2.4, 1.2, 1.99, .6, .6, .02, VITRE); m.boite(.6, 1, 1.96, 2.6, .95, .03, NOIR); m.boite(.6, .93, 2.15, 2.8, .06, .45, CLAIR); m.boite(-2.4, 0, 2.5, 1.6, .12, 1, GRIS_BOIS);
     return m.finir();
   },
-  /** Petit étal des cartes cadeaux : comptoir de bois, auvent rayé, cartes et paquets. x = longueur, +z = côté client. */
-  boutique() {
-    const m = maille(), ORANGE = teinte('#e8743b'), CREME = teinte('#fff4e6'), EAU = teinte('#7fc4ac'), SOLEIL = teinte('#f5b841');
-    planches(m, 0, 0, .3, 2.6, .92, .06, PIN, .2); for (const s of [-1, 1]) { planches(m, s * 1.27, 0, -.05, .06, .92, .7, PIN2, .2); for (const [z, h] of [[.55, 2.15], [-.75, 2.5]]) m.boite(s * 1.32, 0, z, .08, h, .08, BRUN); } m.boite(0, .92, -.02, 2.75, .05, .85, CLAIR);
-    for (let i = 0; i < 12; i++) { const a = -1.56 + i * .26, b = a + .26, c = i % 2 ? CREME : ORANGE; m.plan([[a, 2.6, -.85], [b, 2.6, -.85], [b, 2.18, .95], [a, 2.18, .95]], c, [0, .97, .23]); m.plan([[a, 2.18, .95], [b, 2.18, .95], [b, 1.98, .97], [a, 1.98, .97]], fonce(c, .95), [0, 0, 1]); }
-    [ORANGE, EAU, SOLEIL, ORANGE, EAU].forEach((c, i) => { const x = -1.02 + i * .27; m.plan([[x - .11, .98, .24], [x + .11, .98, .24], [x + .11, 1.13, .16], [x - .11, 1.13, .16]], c, [0, .4, .9]); m.plan([[x + .03, .985, .243], [x + .055, .985, .243], [x + .055, 1.13, .163], [x + .03, 1.13, .163]], CREME, [0, .4, .9]); });      // les cartes sur leur présentoir
-    for (const [x, z, l, h, c, r] of [[.55, .08, .3, .22, EAU, CREME], [.92, .02, .34, .3, ORANGE, SOLEIL], [.9, .0, .22, .48, CREME, ORANGE]]) { m.boite(x, .97, z, l, h, l, c); m.boite(x, .97, z, .045, h + .005, l + .008, r); m.boite(x, .97, z, l + .008, h + .005, .045, r); for (const s of [-1, 1]) m.boule(x + s * .045, .99 + h, z, .05, .03, .025, r, 8, 6); }
-    return m.finir();
-  },
   mangeDebout() {
     const m = maille(); m.tige([0, 0, 0], [0, 1.08, 0], .03, .03, ACIER, 6); m.dome(0, 1.08, 0, .36, .04, .36, BLANC, 0, 14, 2); m.dome(0, 0, 0, .25, .04, .25, ACIER, 0, 12, 2);
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + .4, x = Math.cos(a) * .8, z = Math.sin(a) * .8; m.boite(x, .72, z, .36, .04, .36, BLANC); m.boite(x + Math.cos(a) * .17, .76, z + Math.sin(a) * .17, .05, .3, .34, BLANC); for (const e of [-.15, .15]) for (const f of [-.15, .15]) m.tige([x + e * 1.25, 0, z + f * 1.25], [x + e, .72, z + f], .014, .014, ACIER, 4); }
@@ -170,7 +161,6 @@ export const ACCUEIL = {
     ['cabaneHaute', -14.5, -5.5, 1.1],
   ],
   drapeaux: [['uk', -2.6], ['nl', 0], ['us', 2.6]],
-  boutique: { u: 14.2, n: -4.9, cap: -.25 },
   sanitaires: { x: -388.6, z: -55.5, cap: 1.43 },
   arbre: { x: -383.5, z: -56.5 },
   saules: [[-358.6, -47.4, 7.5, 2], [-354, -43.6, 8.5, 3]],

@@ -301,7 +301,5 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .cadeau-form { max-width: 780px; }
 .champ input[type=number] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--bord); border-radius: 11px; font: 400 1rem 'Nunito Sans', sans-serif; color: var(--texte); background: var(--blanc); }
 .champ small a { display: inline; color: var(--orange-dark); }
-.offrir { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 26px 30px; border-radius: 22px; background: var(--sable); }
-.offrir h2 { font-size: 1.6rem; margin-bottom: 4px; }
-.offrir .btn { flex: none; }
-@media (max-width: 700px) { .offrir { flex-direction: column; align-items: flex-start; padding: 22px; } .cadeau { padding: 20px; aspect-ratio: auto; min-height: 250px; } .cadeau::before { right: 30px; width: 16px; } .cadeau > * { max-width: calc(100% - 44px); } }
+@media (max-width: 700px) { .cadeau { padding: 20px; aspect-ratio: auto; min-height: 250px; } .cadeau::before { right: 30px; width: 16px; } .cadeau > * { max-width: calc(100% - 44px); } }
+.resa__cadeau { margin-top: 10px; color: var(--orange-dark); }

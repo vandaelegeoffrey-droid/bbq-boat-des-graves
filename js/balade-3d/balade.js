@@ -7,13 +7,14 @@
 // donc mettre en pause, revenir en arrière ou sauter à une étape.
 // ================================================================
 import { WebGLRenderer, PerspectiveCamera, Vector3 } from './three-r188.min.js';
-import { creerMonde, GLSL } from './monde.js?v=20261226e';
-import { ACCUEIL, enAccueil } from './lieu.js?v=20261226e';
+import { creerMonde, GLSL } from './monde.js?v=20261226f';
+import { ACCUEIL, enAccueil } from './lieu.js?v=20261226f';
 import { hasard } from './formes.js';
-import { FORMULES, MENUS, propose, heureEcrite } from './offre.js?v=20261226d';
+import { FORMULES, MENUS, propose, heureEcrite } from './offre.js?v=20261226f';
 import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226c';
 import { creerConvives, OBJET } from './convives.js?v=20261226c';
 
+import { creerNature } from './nature.js?v=20261226f';
 import { creerMusique } from './musique.js?v=20261226d';
 
 const $ = id => document.getElementById(id);
@@ -24,21 +25,22 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, tactile = 
 
 // ── Scénario ─────────────────────────────────────────────────────
 // Le film complet va de 0 à FIN. On n'en montre que des morceaux (voir montage), enchaînés par un fondu.
-const BOUTIQUE = 10, BRIEFING = 11.5, MARCHE = 17.5, VITESSE = 1.55, RAMPE = 20.5, QUAI_VU = 31, ABORD = 38, DEPART = 47, LARGE = 60, TOUR = 75, COIN = 88, FIN = 104;
+const BRIEFING = 11.5, MARCHE = 17.5, VITESSE = 1.55, RAMPE = 20.5, QUAI_VU = 31, ABORD = 38, DEPART = 47, LARGE = 60, TOUR = 75, OISEAUX = 88, POISSONS = 95, COIN = 102, FIN = 118;
 const ETAPES = [
   { pose: 0, court: 'Le lac', titre: 'Un lac privé, vu du ciel', texte: 'À 30 km au sud de Bordeaux, un lac entouré d\'arbres, au calme. Votre sortie commence ici.' },
-  { pose: 9.7, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: 'Vous arrivez 15 minutes avant l\'heure de départ, avec vos grillades ou les mains dans les poches.' },
-  { pose: 10.9, court: 'La boutique', titre: 'Et si vous offriez une sortie ?', texte: 'La carte cadeau, du montant de votre choix, pour un anniversaire ou un merci.' },
+  { pose: 10.8, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: 'Vous arrivez 15 minutes avant l\'heure de départ, avec vos grillades ou les mains dans les poches.' },
   { pose: 14.5, court: 'Le briefing', titre: 'Un petit briefing, et c\'est parti', texte: 'Conduite du bateau, gilets, barbecue, zone de navigation : l\'équipe vous montre tout. C\'est inclus, et votre temps sur l\'eau n\'est pas entamé.' },
   { pose: 25.4, court: 'La rampe', titre: 'On descend par la rampe', texte: 'Quelques pas sur la passerelle et vous êtes au bord de l\'eau.' },
   { pose: 34.5, court: 'Le ponton', titre: 'Vos bateaux vous attendent', texte: 'Le Martin-Pêcheur, orange, et Le Pic Vert, vert d\'eau. Jusqu\'à 10 personnes sur chacun.' },
   { pose: 44.5, court: 'À bord', titre: 'Tout le monde embarque', texte: 'Chacun sa place autour de la table. Gilets, gaz et ustensiles sont fournis, et il n\'y a pas besoin de permis.' },
   { pose: 66, court: 'À table', titre: (f, m) => m.titre, texte: (f, m) => m.texte },
   { pose: 80, court: 'La balade', titre: 'Un petit tour sur l\'eau', texte: f => `Moteur électrique, presque aucun bruit. Vous avez ${f.duree} pour naviguer à votre rythme dans la zone autorisée.` },
+  { pose: OISEAUX + 2.6, court: 'Les oiseaux', titre: 'Chut, on observe', texte: 'Un martin-pêcheur et un pic vert, comme nos deux bateaux. Un peu plus loin, un héron et une famille de canards.' },
+  { pose: POISSONS + 2, court: 'Les poissons', titre: 'Et sous la surface…', texte: 'Penchez-vous un peu : les poissons passent tout près du bateau.' },
   { pose: FIN, court: 'Le coin sauvage', titre: 'Le coin sauvage du lac', texte: f => f.final },
 ];
 /** Les morceaux joués : [étape, de, à, vitesse]. Le temps passé sur l'eau suit la durée de la formule. */
-const montage = ({ film: [table, tour] }) => [[0, 0, 7.5, 1.6], [1, 7.5, BOUTIQUE, .85], [2, BOUTIQUE, BRIEFING - .1, .4], [3, BRIEFING, 16.8, 1.1], [4, 22.8, 28.6, 1.2], [5, 32.6, 36.6, 1], [6, 41.2, 44.8, 1.2], [6, 47.4, 52.2, 1.3], [7, LARGE, LARGE + table, 1], [8, TOUR, TOUR + tour, 1], [9, 94.5, FIN, 1.2]];
+const montage = ({ film: [table, tour] }) => [[0, 0, 7.5, 1.6], [1, 7.5, BRIEFING, 1.15], [2, BRIEFING, 16.8, 1.05], [3, 22.8, 28.6, 1.2], [4, 32.6, 36.6, 1], [5, 41.2, 44.8, 1.2], [5, 47.4, 52.2, 1.3], [6, LARGE, LARGE + table, 1], [7, TOUR, TOUR + tour, 1], [8, OISEAUX + .9, OISEAUX + 5.2, 1.05], [9, POISSONS, POISSONS + 3.8, 1], [10, COIN + 7.6, FIN, 1.25]];
 
 demarrer().catch(err => {
   console.error(err); const p = $('attente').querySelector('p'); p.textContent = 'La balade en 3D ne peut pas s\'afficher sur cet appareil. ';
@@ -67,15 +69,20 @@ async function demarrer() {
   const sorties = QUAI.map(([u, n], i) => chemin([enPlat(u, n), enPlat(u, n + 6), enPlat(u + (i ? -1 : .6), n + 14), enPlat(u + (i ? -4 : -1), n + 26), enPlat(u - (i ? 10 : 7), n + 44)]));
   const larges = [[0, 0], [1, 9]].map(([, d]) => chemin([[-296, -128], [-314, -139], [-334, -150], [-356, -164], [-380, -178]].map(([x, z]) => [x + d * .5, z - d * .87])));
   const coins = [[0, 0], [1, 9.5]].map(([, d]) => chemin([[-410, -190], [-424, -196], [-440, -202], [-452, -206]].map(([x, z]) => [x + d * .35, z - d * .93])));
+  const nature = creerNature({ monde, GLSL }), postes = [[14.2, 3.1, 1.6], [18.5, -4.6, -2.6]].map(([f, r, e]) => chemin([[0, 0], [2, e * .3], [6, e]].map(([a, b]) => { const p = nature.pt(f - a * .15, r + a * .8 * Math.sign(-e) + b * .2); return [p[0], p[2]]; })));
   /** Où est le bateau i à l'instant t : position, cap de marche, vitesse. */
   function bateau(i, t) {
     const B = i ? 1 : 0; let c, d, v, h;
     if (t < LARGE) { const a = max(0, t - DEPART - B * 1.1), k = 2.4; c = sorties[i]; d = a < 5 ? k * a * a / 10 : k * (a - 2.5); v = min(k, k * a / 5); h = a ? c.cap(d) : AVANT; h = tourne(AVANT, h, pente(0, 5, a)); }
-    else if (t < COIN) { c = larges[i]; v = 1.75; d = (t - LARGE) * v + B * 1.5; h = c.cap(d); }
+    else if (t < OISEAUX) { c = larges[i]; v = 1.75; d = (t - LARGE) * v + B * 1.5; h = c.cap(d); }
+    else if (t < COIN) { const a = t - OISEAUX; [c, d, v] = [postes[i], a * .3, .3]; h = c.cap(d); }
     else { const a = t - COIN, D = 12; c = coins[i]; d = (c.total - 1.5) * (1 - (1 - min(1, a / D)) ** 1.9); v = a < D ? 1.9 * (c.total - 1.5) / D * (1 - a / D) ** .9 : 0; h = c.cap(d) + (i ? -.05 : .04) * max(0, a - D) * .5; }
     const [x, z] = c.a(d); return { x, z, h, v, cap: h - bateaux[i].sens * -PI / 2, y: LAC + .012 * sin(t * 1.3 + i * 2) };
   }
   const surBateau = (e, lx, ly, lz) => new Vector3(e.x + cos(e.cap) * lx - sin(e.cap) * lz, e.y + ly, e.z + sin(e.cap) * lx + cos(e.cap) * lz);
+
+  /** Où passent les poissons : le long du bateau choisi, du côté opposé à l'autre bateau. */
+  const COTE = 3.5, versBanc = () => { const a = bateau(choix, POISSONS), b = bateau(1 - choix, POISSONS); return atan2(a.z - b.z, a.x - b.x) + (choix ? .5 : -.5); }, banc = t => { const e = bateau(choix, t), q = versBanc(); return [e.x + cos(q) * COTE, e.z + sin(q) * COTE]; };
 
   // ── Les convives : 20 personnes, en petits groupes face au lac ─
   const HAUTS = ['#f3efe6', '#e8743b', '#2f5d73', '#f5b841', '#c9563c', '#7fa58f', '#e9c9b5', '#3f4f6b', '#b4501e', '#f1d9a8', '#8fb3c4', '#d98d7a'], BAS = ['#3d4a5c', '#c9b48f', '#5f6b52', '#e6ddcb', '#6b4632', '#8c9bab'], CHEVEUX = ['#3a2a20', '#6b4329', '#c79a56', '#1f1c1b', '#a2502a', '#8a8178', '#4d3526'], PEAUX = ['#f0c6a4', '#e3ad86', '#c98d63', '#f4d2b8', '#8d5a3b', '#dba27a'];
@@ -134,14 +141,19 @@ async function demarrer() {
     let bras = [.62 + .07 * sin(ph * .9), .95 + .1 * sin(ph * .7), .62 + .07 * sin(ph * 1.1), .95 + .1 * sin(ph * .8)], objet = 0, penche = .07 + .03 * sin(ph * .4);
     if (chef) { objet = OBJET.pince; bras = [.6, .9, 1.02 + .09 * sin(ambiance * 2.2), .52 + .12 * sin(ambiance * 2.2 + 1)]; penche = .2; } else if (boit) { objet = objetPour(OBJET.verre); bras = [.6, .95, mele(.55, 1.25, sante), mele(1.05, .75, sante)]; }
     if (barreur) { bras[0] = -.35; bras[1] = .35; }
-    convives.regler(i, { x: P.x, y: P.y, z: P.z, cap: e.cap + A + PI, assis: 1, taille, objet, bras, penche, tete: .6 * sin(ph * .31) * pente(.1, .6, Math.abs(sin(ph * .23))) });
+    let tete = .6 * sin(ph * .31) * pente(.1, .6, Math.abs(sin(ph * .23)));
+    if (t >= OISEAUX && t < COIN) {      // tout le monde regarde les oiseaux, puis les poissons ; quelques-uns les montrent du doigt
+      const [vx, vz] = t < POISSONS ? [nature.PERCHE[0], nature.PERCHE[2]] : banc(t), d = atan2(vz - P.z, vx - P.x) - e.cap - A - PI, q = atan2(sin(d), cos(d)); tete = borne(q, -1.15, 1.15) + .06 * sin(ph);
+      if (Math.abs(q) < 1.2 && i % 3 === 0) { bras[2] = 1.35 + .05 * sin(ph * 2); bras[3] = .08; objet = 0; }
+    }
+    convives.regler(i, { x: P.x, y: P.y, z: P.z, cap: e.cap + A + PI, assis: 1, taille, objet, bras, penche, tete });
   }
 
   /** La personne de l'équipe : elle montre un gilet, puis laisse passer tout le monde. */
   function placerHote(t, ambiance) {
-    const vend = t < BRIEFING - .1, b = ACCUEIL.boutique, parle = t < RAMPE, [u, n] = vend ? [b.u - .15, b.n + .75] : parle ? HOTE : HOTE_APRES, p = en(u, n), g = gens[N], geste = pente(-.2, .7, sin(ambiance * 1.7)), montre = pente(BRIEFING - 1, BRIEFING + .6, t);
-    convives.regler(N, { x: p.x, y: sol(p.x, p.z) + .02, z: p.z, cap: vend ? AVANT + PI + b.cap : parle ? AVANT + PI + .25 + .3 * sin(ambiance * .7) : AVANT + PI / 2, phase: 0, taille: t < ABORD ? g.taille : 0, objet: vend ? 0 : OBJET.gilet, tete: .25 * sin(ambiance * .9), penche: .02,
-      bras: vend ? [.5, .7, .45 + .35 * geste, .95] : [.35, 1.05, mele(.35, .75 + .55 * geste, montre), mele(1.05, .9 + .3 * geste, montre)] });
+    const parle = t < RAMPE, [u, n] = parle ? HOTE : HOTE_APRES, p = en(u, n), g = gens[N], geste = pente(-.2, .7, sin(ambiance * 1.7)), montre = pente(BRIEFING - 1, BRIEFING + .6, t);
+    convives.regler(N, { x: p.x, y: sol(p.x, p.z) + .02, z: p.z, cap: parle ? AVANT + PI + .25 + .3 * sin(ambiance * .7) : AVANT + PI / 2, phase: 0, taille: t < ABORD ? g.taille : 0, objet: OBJET.gilet, tete: .25 * sin(ambiance * .9), penche: .02,
+      bras: [.35, 1.05, mele(.35, .75 + .55 * geste, montre), mele(1.05, .9 + .3 * geste, montre)] });
   }
 
   // ── Les plans de caméra ──────────────────────────────────────
@@ -151,14 +163,15 @@ async function demarrer() {
   const autour = (c, r, angle, y) => V3(c.x + cos(angle) * r, LAC + y, c.z + sin(angle) * r);
   const PLANS = [
     { de: 0, a: 7.5, cam: t => { const k = pente(0, 7.5, t), c = en(11, 14, LAC); const de = haut() ? V3(-720, 470, -330) : V3(-800, 330, -330), vers = haut() ? V3(-130, 0, -60) : V3(-240, 0, -60); return { oeil: de.lerp(V3(c.x - 38, 58, c.z + 66), k), cible: vers.lerp(c, pente(0, 5.5, t)), fov: haut() ? 54 : 44, tour: 1 }; } },
-    { de: 7.5, a: BOUTIQUE, lien: 2.2, cam: t => { const k = pente(7.5, 13, t); return { oeil: en(mele(6.2, 7.6, k), mele(-14.5, -11.5, k), sol(...enPlat(7, -12)) + mele(5, 3.9, k)), cible: en(10.3, mele(-1.5, 2, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
-    { de: BOUTIQUE, a: BRIEFING - .1, lien: .55, cam: t => { const b = ACCUEIL.boutique, h = sol(...enPlat(b.u, b.n)), k = pente(BOUTIQUE, BRIEFING, t), f = haut() ? 1.45 : 1; return { oeil: en(b.u - mele(1.7, 1.1, k) * f, b.n - mele(4.6, 3.9, k) * f, h + 1.95), cible: en(b.u, b.n, h + 1.25), fov: 48 }; } },
-    { de: BRIEFING - .1, a: RAMPE, cam: t => { const k = pente(BRIEFING, 17, t), h = sol(...enPlat(...HOTE)); return { oeil: en(mele(9.0, 9.5, k), mele(-5.2, -4.3, k), h + mele(2.5, 2.15, k)), cible: en(HOTE[0], HOTE[1], h + 1.25), fov: haut() ? 58 : 46 }; } },
+    { de: 7.5, a: BRIEFING, lien: 3, cam: t => { const k = pente(7.5, 13, t); return { oeil: en(mele(6.2, 7.6, k), mele(-14.5, -11.5, k), sol(...enPlat(7, -12)) + mele(5, 3.9, k)), cible: en(10.3, mele(-1.5, 2, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
+    { de: BRIEFING, a: RAMPE, lien: 1.7, cam: t => { const k = pente(BRIEFING, 17, t), h = sol(...enPlat(...HOTE)); return { oeil: en(mele(9.0, 9.5, k), mele(-5.2, -4.3, k), h + mele(2.5, 2.15, k)), cible: en(HOTE[0], HOTE[1], h + 1.25), fov: haut() ? 58 : 46 }; } },
     { de: RAMPE, a: QUAI_VU, lien: 1.8, cam: t => { const o = yeux(t), s = distance(VISITEUR, t), d = aPied(VISITEUR, max(4.5, s) + 5.5).p, b = en(12.7, 22, LAC + .6), k = pente(23, 27, t); return { oeil: o, cible: V3(mele(d.x, b.x, k), mele(d.y + 1.15, b.y, k), mele(d.z, b.z, k)), fov: haut() ? 68 : 60, marche: 1 }; } },
     { de: QUAI_VU, a: ABORD, lien: 1.6, cam: t => { const o = en(mele(12.6, 14.7, pente(31, 33.5, t)), mele(14.6, 15.3, pente(31, 34, t)), PONTON + 1.95), k = haut() ? pente(33, 36.2, t) : .5, q = en(mele(15.8, 9.8, k), 21, LAC + .75); return { oeil: o, cible: q, fov: haut() ? 72 : 74 }; } },
     { de: ABORD, a: LARGE, cam: t => { const f = haut() ? 1.75 : 1, s = pente(DEPART - 2, LARGE, t), m = milieu(t); return { oeil: autour(m, mele(12.5, 15, s) * f, AVANT - .3 + .35 * pente(ABORD, 46, t) + 2.2 * s, mele(4.6, 4.2, s) * f), cible: V3(m.x, LAC + 1, m.z), fov: 50, tour: 1 }; } },
     { de: LARGE, a: TOUR, cam: t => { const e = bateau(choix, t), s = bateaux[choix].sens, k = pente(LARGE, TOUR, t), A = place(REMPLIR[floor(VISITEUR / 2)], s) + s * mele(.16, -.12, k), o = surBateau(e, 1.72 * cos(A), mele(1.62, 1.72, k), 1.72 * sin(A)), v = surBateau(e, -.75 * cos(A), mele(.92, 1.0, k), -.75 * sin(A)); return { oeil: o, cible: v, fov: haut() ? 80 : 68 }; } },
-    { de: TOUR, a: COIN, cam: t => { const m = milieu(t), k = (t - TOUR) / (COIN - TOUR), e = bateau(0, t), f = haut() ? 1.7 : 1.05; return { oeil: autour(m, mele(15, 12, k) * f, e.h + 2.5 - k * 1.5, mele(3.1, 2.3, k) * f), cible: m, fov: 46, tour: 1 }; } },
+    { de: TOUR, a: OISEAUX, cam: t => { const m = milieu(t), k = (t - TOUR) / (OISEAUX - TOUR), e = bateau(0, t), f = haut() ? 1.7 : 1.05; return { oeil: autour(m, mele(15, 12, k) * f, e.h + 2.5 - k * 1.5, mele(3.1, 2.3, k) * f), cible: m, fov: 46, tour: 1 }; } },
+    { de: OISEAUX, a: POISSONS, cam: t => { const k = pente(OISEAUX, POISSONS, t), h = haut(), [x, y, z] = nature.pt(mele(-.12, .12, k) - (h ? .35 : 0), mele(.1, .02, k) - (h ? .02 : 0), 1.72), v = nature.pt(6, h ? .02 : -.3, h ? .95 : 1.12); return { oeil: V3(x, y, z), cible: V3(...v), fov: h ? 60 : 46 }; } },
+    { de: POISSONS, a: COIN, cam: t => { const e = bateau(choix, t), q = versBanc(), k = pente(POISSONS, POISSONS + 4, t), f = haut() ? 1.12 : 1, r = mele(7.1, 6.6, k) * f, a = q + mele(.16, -.1, k); return { oeil: V3(e.x + cos(a) * r, LAC + 3.5 * f, e.z + sin(a) * r), cible: V3(e.x + cos(q) * 3.1, LAC, e.z + sin(q) * 3.1), fov: haut() ? 58 : 46 }; } },
     { de: COIN, a: 1e9, cam: t => { const m = milieu(t), k = pente(COIN, FIN, t), f = haut() ? 2 : 1; return { oeil: autour(m, mele(20, 17, k) * f, mele(-.42, -2.55, k), mele(4.6, 2.3, k) * mele(1, f, .6)), cible: V3(m.x, m.y + mele(0, .55, k), m.z), fov: 46, tour: 1 }; } },
   ];
   function cadrer(t) {
@@ -171,7 +184,7 @@ async function demarrer() {
   const etapes = ETAPES.map((e, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = e.court; b.setAttribute('aria-label', `Étape ${i + 1} : ${e.court}`); b.onclick = () => aller(i); $('etapes').append(b); return b; });
   const dit = v => (typeof v === 'function' ? v(formule, menu) : v).replace(/(\d) (h|km|min|personnes)\b/g, '$1\u00a0$2');
   function afficher(i) {
-    etape = i; document.body.dataset.etape = i; $('titre').textContent = dit(ETAPES[i].titre); $('texte').textContent = dit(ETAPES[i].texte); etapes.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
+    etape = i; $('titre').textContent = dit(ETAPES[i].titre); $('texte').textContent = dit(ETAPES[i].texte); etapes.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
     const r = $('etapes'), b = etapes[i]; r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: calme ? 'auto' : 'smooth' });
   }
   const etat = () => { document.body.dataset.etat = reglages ? 'debut' : fini ? 'fin' : 'balade'; $('b-jouer').setAttribute('aria-label', joue ? 'Mettre en pause' : 'Reprendre'); $('b-jouer').textContent = joue ? '❚❚' : '▶'; $('b-suivant').disabled = etape === ETAPES.length - 1; $('b-avant').disabled = etape === 0; ecouter(); };
@@ -216,8 +229,7 @@ async function demarrer() {
   toile.addEventListener('wheel', e => { e.preventDefault(); zoomer(Math.exp(-e.deltaY * .0011)); }, { passive: false });
 
   // ── Une image ────────────────────────────────────────────────
-  const lieuBoutique = en(ACCUEIL.boutique.u, ACCUEIL.boutique.n, sol(...enPlat(ACCUEIL.boutique.u, ACCUEIL.boutique.n)) + 2.75);
-  const HEURES = [[0, -.25, 0], [ABORD, -.05, 0], [DEPART, 0, 0], [LARGE, 0, .12], [TOUR, 0, .55], [COIN, 0, .8], [FIN, 0, 1]];      // instant, heures avant le départ, part de la sortie écoulée
+  const HEURES = [[0, -.25, 0], [ABORD, -.05, 0], [DEPART, 0, 0], [LARGE, 0, .12], [TOUR, 0, .55], [OISEAUX, 0, .7], [COIN, 0, .85], [FIN, 0, 1]];      // instant, heures avant le départ, part de la sortie écoulée
   const avancee = () => { let i = 1; while (i < HEURES.length - 1 && t > HEURES[i][0]) i++; const [a, b] = [HEURES[i - 1], HEURES[i]], k = borne((t - a[0]) / (b[0] - a[0]), 0, 1); return [mele(a[1], b[1], k), mele(a[2], b[2], k)]; };
   const soleils = FORMULES.map(f => f.lumiere.map(([x, y, z]) => V3(x, y, z).normalize()));
   function image3d(dt) {
@@ -240,12 +252,10 @@ async function demarrer() {
     const aPremiere = (t > 19.5 && t < ABORD) || (t >= LARGE && t < TOUR);
     bateaux.forEach((b, i) => { const k = i, e = bateau(k, t); b.objet.position.set(e.x, e.y, e.z); b.objet.rotation.set(.006 * sin(ambiance * 1.1 + k), -e.cap, .007 * sin(ambiance * .9 + k * 2)); b.uFeu.value = menu.feu ? pente(DEPART + 1, DEPART + 6, t) : 0; b.bouffees.visible = t > DEPART; b.table.visible = t > 41; U.uBateau.value[k].set(e.x, e.z, e.h, e.v); });
     for (let k = 0; k < N; k++) placer(k, t, ambiance, k === VISITEUR && aPremiere); placerHote(t, ambiance); convives.envoyer();
+    { const m = (t >= TOUR && t < OISEAUX) || t >= COIN ? milieu(t) : null; nature.regler({ s: t >= OISEAUX && t < POISSONS ? t - OISEAUX : null, banc: t >= POISSONS && t < COIN ? banc(t) : null, ciel: m && [m.x, m.z], a: ambiance }); }
     // les fondus : autour d'un changement de plan, ou après un saut d'une étape à l'autre
     saut = max(0, saut - dt * 2.2); $('fondu').style.opacity = String(max(saut, joue && q < suite.length - 1 && suite[q + 1][1] !== suite[q][2] ? 1 - pente(.05, .4, (suite[q][2] - t) / suite[q][3]) : 0, joue && q && suite[q - 1][2] !== suite[q][1] ? 1 - pente(.05, .4, (t - suite[q][1]) / suite[q][3]) : 0).toFixed(3));
     etapes.forEach((b, k) => { let fait = 0, total = 0; for (const [e, de, a, v] of suite) if (e === k) { total += (a - de) / v; fait += (borne(t, de, a) - de) / v; } b.firstChild.style.setProperty('--fait', (fait / total).toFixed(3)); });
-    {   // l'étiquette cliquable suit l'étal à l'écran
-      const vue = document.body.dataset.etat === 'balade' && etape === 1, p = lieuBoutique.clone().project(cam), l = innerWidth, q = innerHeight, x = (p.x + 1) / 2 * l, y = (1 - p.y) / 2 * q, e = $('l-boutique'); e.hidden = !vue || p.z > 1 || x < 0 || x > l; if (!e.hidden) e.style.transform = `translate(${borne(x, 95, l - 95).toFixed(1)}px,${borne(y, 118, q * .7).toFixed(1)}px) translate(-50%,-100%)`;
-    }
     monde.trierArbres(); monde.reflet(!calme); rendu.render(scene, cam);
   }
   function dimensionner() { const l = innerWidth, h = innerHeight; rendu.setSize(l, h, false); cam.aspect = l / h; monde.dimensionner(); }
