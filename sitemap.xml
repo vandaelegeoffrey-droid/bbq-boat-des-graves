@@ -2,11 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://lesbarbecuesflottants.fr/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <image:image><image:loc>https://lesbarbecuesflottants.fr/images/illustration-accueil.jpg</image:loc></image:image>
     <image:image><image:loc>https://lesbarbecuesflottants.fr/images/martin-pecheur.jpg</image:loc></image:image>
     <image:image><image:loc>https://lesbarbecuesflottants.fr/images/pic-vert.jpg</image:loc></image:image>
     <image:image><image:loc>https://lesbarbecuesflottants.fr/images/table-barbecue.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lesbarbecuesflottants.fr/balade-3d.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://lesbarbecuesflottants.fr/images/balade-3d-apercu.jpg</image:loc></image:image>
   </url>
   <url><loc>https://lesbarbecuesflottants.fr/evjf-evg-bordeaux.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://lesbarbecuesflottants.fr/repas-entreprise-seminaire-bordeaux.html</loc><lastmod>2026-12-18</lastmod></url>

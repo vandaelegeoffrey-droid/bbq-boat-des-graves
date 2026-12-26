@@ -6,7 +6,7 @@ window.VisitesBF = (function () {
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
   const PAGES = {
-    accueil: '🏠 Accueil (tarifs, réservation)', evjf_evg_bordeaux: '🎉 EVJF / EVG', repas_entreprise_seminaire_bordeaux: '💼 Repas d\'entreprise, séminaire',
+    accueil: '🏠 Accueil (tarifs, réservation)', balade_3d: '🎬 Balade en 3D', evjf_evg_bordeaux: '🎉 EVJF / EVG', repas_entreprise_seminaire_bordeaux: '💼 Repas d\'entreprise, séminaire',
     sortie_ce_cse_comite_entreprise_gironde: '🏢 Sortie CE / CSE', anniversaire_sortie_entre_amis_gironde: '🎂 Anniversaire, sortie entre amis',
     diner_sur_l_eau_bordeaux: '🌅 Dîner sur l\'eau', activite_insolite_bordeaux_gironde: '✨ Activité insolite', reglement: '📜 Règlement',
     cgv: '📄 Conditions générales de vente', confidentialite: '🔒 Confidentialité', page_404: '⚠️ Page introuvable (404)',
