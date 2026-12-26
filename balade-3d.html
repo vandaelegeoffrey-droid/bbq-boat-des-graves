@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Balade en 3D : votre sortie en bateau barbecue sur le lac de Podensac</title>
+  <meta name="description" content="Vivez votre sortie en 3D avant de venir : le lac de Podensac vu du ciel, la rampe, le ponton, l'embarquement sur les deux bateaux barbecue et la balade jusqu'au coin sauvage du lac, en Gironde, près de Bordeaux.">
+  <link rel="canonical" href="https://lesbarbecuesflottants.fr/balade-3d.html">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#E8743B">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Barbecues Flottants">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Votre sortie en bateau barbecue, en 3D">
+  <meta property="og:description" content="Descendez la rampe, embarquez avec vos grillades et partez faire un tour sur le lac.">
+  <meta property="og:url" content="https://lesbarbecuesflottants.fr/balade-3d.html">
+  <meta property="og:image" content="https://lesbarbecuesflottants.fr/images/balade-3d-apercu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vue en 3D des deux bateaux barbecue sur le lac de Podensac au soleil couchant">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/logo-icone.png">
+  <link rel="apple-touch-icon" href="images/logo-icone.png">
+  <link rel="stylesheet" href="css/balade-3d.css?v=20261226">
+</head>
+<body data-etat="debut">
+  <canvas id="scene" aria-label="Balade en 3D sur le lac de Podensac, en bateau barbecue"></canvas>
+  <div id="fondu" aria-hidden="true"></div>
+
+  <header class="haut">
+    <a class="retour" href="./" aria-label="Retour au site">←</a>
+    <p class="marque">Les Barbecues Flottants</p>
+    <div class="choix" role="group" aria-label="Votre bateau">
+      <button type="button" id="b-orange" aria-pressed="true"><i style="background:#e8743b"></i><span>Le Martin-Pêcheur</span></button>
+      <button type="button" id="b-vert" aria-pressed="false"><i style="background:#7fc4ac"></i><span>Le Pic Vert</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="accroche" aria-label="Présentation">
+      <h1>Votre sortie en bateau barbecue, en 3D</h1>
+      <p>De l'accueil jusqu'au bout du lac : une minute et demie pour voir à quoi ressemblera votre balade. Le bateau orange ou le vert d'eau ? Choisissez en haut à droite.</p>
+      <button type="button" class="action plein" id="b-debut">Commencer la balade</button>
+    </section>
+
+    <section class="recit" aria-live="polite">
+      <h2 id="titre"></h2>
+      <p id="texte"></p>
+      <div class="fin">
+        <a class="action plein" href="./#reservation">Pré-réserver ma sortie</a>
+        <button type="button" class="action" id="b-revoir">Revoir la balade</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="commandes" aria-label="Étapes de la balade">
+    <button type="button" class="rond" id="b-avant" aria-label="Étape précédente">‹</button>
+    <button type="button" class="rond" id="b-jouer" aria-label="Reprendre">▶</button>
+    <div class="etapes" id="etapes"></div>
+    <button type="button" class="rond" id="b-suivant" aria-label="Étape suivante">›</button>
+  </nav>
+  <p class="note">Vue 3D d'illustration, non contractuelle. Relief et arbres : relevés IGN.</p>
+
+  <div id="attente"><img src="images/logo-icone.png" alt="" width="96" height="96"><p>On prépare les bateaux…</p></div>
+  <noscript><p class="secours">Cette balade a besoin de JavaScript. <a href="./#bateaux">Voir les bateaux en images</a></p></noscript>
+
+  <script type="module" src="js/balade-3d/balade.js?v=20261226"></script>
+  <script src="js/visites.js?v=20261218" defer></script>
+</body>
+</html>

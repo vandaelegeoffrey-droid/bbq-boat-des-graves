@@ -276,3 +276,13 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .recit p { font-size: 1.05rem; color: var(--texte); }
 .recit p + p { margin-top: 16px; }
 @media (max-width: 860px) { .portrait { max-width: 360px; margin: 0 auto; } }
+
+/* Balade en 3D : lien de l'en-tête et aperçu sur l'accueil */
+.hero__balade { align-self: center; padding: 12px 6px; font-weight: 700; text-underline-offset: 4px; }
+.balade { padding-bottom: 24px; }
+.balade__image { position: relative; display: block; max-width: 960px; margin: 0 auto; border-radius: 28px; overflow: hidden; box-shadow: var(--ombre); }
+.balade__image img { width: 100%; transition: transform 0.6s; }
+.balade__image:hover img { transform: scale(1.02); }
+.balade__image .btn { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); white-space: nowrap; background: var(--orange-dark); }
+.balade__mention { text-align: center; color: var(--gris); }
+@media (max-width: 560px) { .balade__image img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 66% 50%; } .balade__image .btn { bottom: 18px; } }
