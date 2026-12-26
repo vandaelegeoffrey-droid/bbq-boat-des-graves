@@ -7,8 +7,8 @@
 // donc mettre en pause, revenir en arrière ou sauter à une étape.
 // ================================================================
 import { WebGLRenderer, PerspectiveCamera, Vector3 } from './three-r188.min.js';
-import { creerMonde, GLSL } from './monde.js';
-import { ACCUEIL, enAccueil } from './lieu.js';
+import { creerMonde, GLSL } from './monde.js?v=20261226e';
+import { ACCUEIL, enAccueil } from './lieu.js?v=20261226e';
 import { hasard } from './formes.js';
 import { FORMULES, MENUS, propose, heureEcrite } from './offre.js?v=20261226d';
 import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226c';
@@ -24,10 +24,11 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, tactile = 
 
 // ── Scénario ─────────────────────────────────────────────────────
 // Le film complet va de 0 à FIN. On n'en montre que des morceaux (voir montage), enchaînés par un fondu.
-const BRIEFING = 11.5, MARCHE = 17.5, VITESSE = 1.55, RAMPE = 20.5, QUAI_VU = 31, ABORD = 38, DEPART = 47, LARGE = 60, TOUR = 75, COIN = 88, FIN = 104;
+const BOUTIQUE = 10, BRIEFING = 11.5, MARCHE = 17.5, VITESSE = 1.55, RAMPE = 20.5, QUAI_VU = 31, ABORD = 38, DEPART = 47, LARGE = 60, TOUR = 75, COIN = 88, FIN = 104;
 const ETAPES = [
   { pose: 0, court: 'Le lac', titre: 'Un lac privé, vu du ciel', texte: 'À 30 km au sud de Bordeaux, un lac entouré d\'arbres, au calme. Votre sortie commence ici.' },
-  { pose: 10.8, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: 'Vous arrivez 15 minutes avant l\'heure de départ, avec vos grillades ou les mains dans les poches.' },
+  { pose: 9.7, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: 'Vous arrivez 15 minutes avant l\'heure de départ, avec vos grillades ou les mains dans les poches.' },
+  { pose: 10.9, court: 'La boutique', titre: 'Et si vous offriez une sortie ?', texte: 'La carte cadeau, du montant de votre choix, pour un anniversaire ou un merci.' },
   { pose: 14.5, court: 'Le briefing', titre: 'Un petit briefing, et c\'est parti', texte: 'Conduite du bateau, gilets, barbecue, zone de navigation : l\'équipe vous montre tout. C\'est inclus, et votre temps sur l\'eau n\'est pas entamé.' },
   { pose: 25.4, court: 'La rampe', titre: 'On descend par la rampe', texte: 'Quelques pas sur la passerelle et vous êtes au bord de l\'eau.' },
   { pose: 34.5, court: 'Le ponton', titre: 'Vos bateaux vous attendent', texte: 'Le Martin-Pêcheur, orange, et Le Pic Vert, vert d\'eau. Jusqu\'à 10 personnes sur chacun.' },
@@ -37,7 +38,7 @@ const ETAPES = [
   { pose: FIN, court: 'Le coin sauvage', titre: 'Le coin sauvage du lac', texte: f => f.final },
 ];
 /** Les morceaux joués : [étape, de, à, vitesse]. Le temps passé sur l'eau suit la durée de la formule. */
-const montage = ({ film: [table, tour] }) => [[0, 0, 7.5, 1.6], [1, 7.5, BRIEFING, 1.15], [2, BRIEFING, 16.8, 1], [3, 22.8, 28.6, 1.15], [4, 32.6, 36.6, 1], [5, 41.2, 44.8, 1.1], [5, 47.4, 52.2, 1.2], [6, LARGE, LARGE + table, 1], [7, TOUR, TOUR + tour, 1], [8, 94.5, FIN, 1.15]];
+const montage = ({ film: [table, tour] }) => [[0, 0, 7.5, 1.6], [1, 7.5, BOUTIQUE, .85], [2, BOUTIQUE, BRIEFING - .1, .4], [3, BRIEFING, 16.8, 1.1], [4, 22.8, 28.6, 1.2], [5, 32.6, 36.6, 1], [6, 41.2, 44.8, 1.2], [6, 47.4, 52.2, 1.3], [7, LARGE, LARGE + table, 1], [8, TOUR, TOUR + tour, 1], [9, 94.5, FIN, 1.2]];
 
 demarrer().catch(err => {
   console.error(err); const p = $('attente').querySelector('p'); p.textContent = 'La balade en 3D ne peut pas s\'afficher sur cet appareil. ';
@@ -138,9 +139,9 @@ async function demarrer() {
 
   /** La personne de l'équipe : elle montre un gilet, puis laisse passer tout le monde. */
   function placerHote(t, ambiance) {
-    const parle = t < RAMPE, [u, n] = parle ? HOTE : HOTE_APRES, p = en(u, n), g = gens[N], geste = pente(-.2, .7, sin(ambiance * 1.7)), montre = pente(BRIEFING - 1, BRIEFING + .6, t);
-    convives.regler(N, { x: p.x, y: sol(p.x, p.z) + .02, z: p.z, cap: parle ? AVANT + PI + .25 + .3 * sin(ambiance * .7) : AVANT + PI / 2, phase: 0, taille: t < ABORD ? g.taille : 0, objet: OBJET.gilet, tete: .25 * sin(ambiance * .9), penche: .02,
-      bras: [.35, 1.05, mele(.35, .75 + .55 * geste, montre), mele(1.05, .9 + .3 * geste, montre)] });
+    const vend = t < BRIEFING - .1, b = ACCUEIL.boutique, parle = t < RAMPE, [u, n] = vend ? [b.u - .15, b.n + .75] : parle ? HOTE : HOTE_APRES, p = en(u, n), g = gens[N], geste = pente(-.2, .7, sin(ambiance * 1.7)), montre = pente(BRIEFING - 1, BRIEFING + .6, t);
+    convives.regler(N, { x: p.x, y: sol(p.x, p.z) + .02, z: p.z, cap: vend ? AVANT + PI + b.cap : parle ? AVANT + PI + .25 + .3 * sin(ambiance * .7) : AVANT + PI / 2, phase: 0, taille: t < ABORD ? g.taille : 0, objet: vend ? 0 : OBJET.gilet, tete: .25 * sin(ambiance * .9), penche: .02,
+      bras: vend ? [.5, .7, .45 + .35 * geste, .95] : [.35, 1.05, mele(.35, .75 + .55 * geste, montre), mele(1.05, .9 + .3 * geste, montre)] });
   }
 
   // ── Les plans de caméra ──────────────────────────────────────
@@ -150,8 +151,9 @@ async function demarrer() {
   const autour = (c, r, angle, y) => V3(c.x + cos(angle) * r, LAC + y, c.z + sin(angle) * r);
   const PLANS = [
     { de: 0, a: 7.5, cam: t => { const k = pente(0, 7.5, t), c = en(11, 14, LAC); const de = haut() ? V3(-720, 470, -330) : V3(-800, 330, -330), vers = haut() ? V3(-130, 0, -60) : V3(-240, 0, -60); return { oeil: de.lerp(V3(c.x - 38, 58, c.z + 66), k), cible: vers.lerp(c, pente(0, 5.5, t)), fov: haut() ? 54 : 44, tour: 1 }; } },
-    { de: 7.5, a: BRIEFING, lien: 3, cam: t => { const k = pente(7.5, 13, t); return { oeil: en(mele(6.2, 7.6, k), mele(-14.5, -11.5, k), sol(...enPlat(7, -12)) + mele(5, 3.9, k)), cible: en(10.3, mele(-1.5, 2, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
-    { de: BRIEFING, a: RAMPE, lien: 1.7, cam: t => { const k = pente(BRIEFING, 17, t), h = sol(...enPlat(...HOTE)); return { oeil: en(mele(9.0, 9.5, k), mele(-5.2, -4.3, k), h + mele(2.5, 2.15, k)), cible: en(HOTE[0], HOTE[1], h + 1.25), fov: haut() ? 58 : 46 }; } },
+    { de: 7.5, a: BOUTIQUE, lien: 2.2, cam: t => { const k = pente(7.5, 13, t); return { oeil: en(mele(6.2, 7.6, k), mele(-14.5, -11.5, k), sol(...enPlat(7, -12)) + mele(5, 3.9, k)), cible: en(10.3, mele(-1.5, 2, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
+    { de: BOUTIQUE, a: BRIEFING - .1, lien: .55, cam: t => { const b = ACCUEIL.boutique, h = sol(...enPlat(b.u, b.n)), k = pente(BOUTIQUE, BRIEFING, t), f = haut() ? 1.45 : 1; return { oeil: en(b.u - mele(1.7, 1.1, k) * f, b.n - mele(4.6, 3.9, k) * f, h + 1.95), cible: en(b.u, b.n, h + 1.25), fov: 48 }; } },
+    { de: BRIEFING - .1, a: RAMPE, cam: t => { const k = pente(BRIEFING, 17, t), h = sol(...enPlat(...HOTE)); return { oeil: en(mele(9.0, 9.5, k), mele(-5.2, -4.3, k), h + mele(2.5, 2.15, k)), cible: en(HOTE[0], HOTE[1], h + 1.25), fov: haut() ? 58 : 46 }; } },
     { de: RAMPE, a: QUAI_VU, lien: 1.8, cam: t => { const o = yeux(t), s = distance(VISITEUR, t), d = aPied(VISITEUR, max(4.5, s) + 5.5).p, b = en(12.7, 22, LAC + .6), k = pente(23, 27, t); return { oeil: o, cible: V3(mele(d.x, b.x, k), mele(d.y + 1.15, b.y, k), mele(d.z, b.z, k)), fov: haut() ? 68 : 60, marche: 1 }; } },
     { de: QUAI_VU, a: ABORD, lien: 1.6, cam: t => { const o = en(mele(12.6, 14.7, pente(31, 33.5, t)), mele(14.6, 15.3, pente(31, 34, t)), PONTON + 1.95), k = haut() ? pente(33, 36.2, t) : .5, q = en(mele(15.8, 9.8, k), 21, LAC + .75); return { oeil: o, cible: q, fov: haut() ? 72 : 74 }; } },
     { de: ABORD, a: LARGE, cam: t => { const f = haut() ? 1.75 : 1, s = pente(DEPART - 2, LARGE, t), m = milieu(t); return { oeil: autour(m, mele(12.5, 15, s) * f, AVANT - .3 + .35 * pente(ABORD, 46, t) + 2.2 * s, mele(4.6, 4.2, s) * f), cible: V3(m.x, LAC + 1, m.z), fov: 50, tour: 1 }; } },
@@ -169,7 +171,7 @@ async function demarrer() {
   const etapes = ETAPES.map((e, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = e.court; b.setAttribute('aria-label', `Étape ${i + 1} : ${e.court}`); b.onclick = () => aller(i); $('etapes').append(b); return b; });
   const dit = v => (typeof v === 'function' ? v(formule, menu) : v).replace(/(\d) (h|km|min|personnes)\b/g, '$1\u00a0$2');
   function afficher(i) {
-    etape = i; $('titre').textContent = dit(ETAPES[i].titre); $('texte').textContent = dit(ETAPES[i].texte); etapes.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
+    etape = i; document.body.dataset.etape = i; $('titre').textContent = dit(ETAPES[i].titre); $('texte').textContent = dit(ETAPES[i].texte); etapes.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
     const r = $('etapes'), b = etapes[i]; r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: calme ? 'auto' : 'smooth' });
   }
   const etat = () => { document.body.dataset.etat = reglages ? 'debut' : fini ? 'fin' : 'balade'; $('b-jouer').setAttribute('aria-label', joue ? 'Mettre en pause' : 'Reprendre'); $('b-jouer').textContent = joue ? '❚❚' : '▶'; $('b-suivant').disabled = etape === ETAPES.length - 1; $('b-avant').disabled = etape === 0; ecouter(); };
@@ -214,6 +216,7 @@ async function demarrer() {
   toile.addEventListener('wheel', e => { e.preventDefault(); zoomer(Math.exp(-e.deltaY * .0011)); }, { passive: false });
 
   // ── Une image ────────────────────────────────────────────────
+  const lieuBoutique = en(ACCUEIL.boutique.u, ACCUEIL.boutique.n, sol(...enPlat(ACCUEIL.boutique.u, ACCUEIL.boutique.n)) + 2.75);
   const HEURES = [[0, -.25, 0], [ABORD, -.05, 0], [DEPART, 0, 0], [LARGE, 0, .12], [TOUR, 0, .55], [COIN, 0, .8], [FIN, 0, 1]];      // instant, heures avant le départ, part de la sortie écoulée
   const avancee = () => { let i = 1; while (i < HEURES.length - 1 && t > HEURES[i][0]) i++; const [a, b] = [HEURES[i - 1], HEURES[i]], k = borne((t - a[0]) / (b[0] - a[0]), 0, 1); return [mele(a[1], b[1], k), mele(a[2], b[2], k)]; };
   const soleils = FORMULES.map(f => f.lumiere.map(([x, y, z]) => V3(x, y, z).normalize()));
@@ -240,6 +243,9 @@ async function demarrer() {
     // les fondus : autour d'un changement de plan, ou après un saut d'une étape à l'autre
     saut = max(0, saut - dt * 2.2); $('fondu').style.opacity = String(max(saut, joue && q < suite.length - 1 && suite[q + 1][1] !== suite[q][2] ? 1 - pente(.05, .4, (suite[q][2] - t) / suite[q][3]) : 0, joue && q && suite[q - 1][2] !== suite[q][1] ? 1 - pente(.05, .4, (t - suite[q][1]) / suite[q][3]) : 0).toFixed(3));
     etapes.forEach((b, k) => { let fait = 0, total = 0; for (const [e, de, a, v] of suite) if (e === k) { total += (a - de) / v; fait += (borne(t, de, a) - de) / v; } b.firstChild.style.setProperty('--fait', (fait / total).toFixed(3)); });
+    {   // l'étiquette cliquable suit l'étal à l'écran
+      const vue = document.body.dataset.etat === 'balade' && etape === 1, p = lieuBoutique.clone().project(cam), l = innerWidth, q = innerHeight, x = (p.x + 1) / 2 * l, y = (1 - p.y) / 2 * q, e = $('l-boutique'); e.hidden = !vue || p.z > 1 || x < 0 || x > l; if (!e.hidden) e.style.transform = `translate(${borne(x, 95, l - 95).toFixed(1)}px,${borne(y, 118, q * .7).toFixed(1)}px) translate(-50%,-100%)`;
+    }
     monde.trierArbres(); monde.reflet(!calme); rendu.render(scene, cam);
   }
   function dimensionner() { const l = innerWidth, h = innerHeight; rendu.setSize(l, h, false); cam.aspect = l / h; monde.dimensionner(); }

@@ -286,3 +286,22 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .balade__image .btn { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); white-space: nowrap; background: var(--orange-dark); }
 .balade__mention { text-align: center; color: var(--gris); }
 @media (max-width: 560px) { .balade__image img { aspect-ratio: 3 / 2; object-fit: cover; object-position: 66% 50%; } .balade__image .btn { bottom: 18px; } }
+
+/* Carte cadeau */
+.cadeau { position: relative; aspect-ratio: 8 / 5; width: 100%; max-width: 520px; margin: 0 auto; padding: 26px 28px; border-radius: 22px; background: var(--orange-dark); color: #fff; display: flex; flex-direction: column; box-shadow: var(--ombre); transform: rotate(-2deg); overflow: hidden; }
+.cadeau::before { content: ''; position: absolute; right: 52px; top: 0; bottom: 0; width: 22px; background: var(--soleil); }
+.cadeau > * { position: relative; max-width: calc(100% - 78px); overflow-wrap: anywhere; }
+.cadeau__haut { display: flex; align-items: center; gap: 12px; font: 700 1.02rem/1.2 var(--titre); }
+.cadeau__haut img { border-radius: 50%; }
+.cadeau__haut small { display: block; font: 600 0.78rem var(--corps, 'Nunito Sans', sans-serif); }
+.cadeau__titre { margin-top: auto; font-weight: 700; }
+.cadeau__montant { font: 700 clamp(1.6rem, 4vw, 2.5rem)/1.1 var(--titre); }
+.cadeau__mot { font: 600 1.3rem/1.15 Caveat, cursive; margin-top: 6px; }
+.cadeau__noms { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; font-size: 0.86rem; font-weight: 700; }
+.cadeau-form { max-width: 780px; }
+.champ input[type=number] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--bord); border-radius: 11px; font: 400 1rem 'Nunito Sans', sans-serif; color: var(--texte); background: var(--blanc); }
+.champ small a { display: inline; color: var(--orange-dark); }
+.offrir { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 26px 30px; border-radius: 22px; background: var(--sable); }
+.offrir h2 { font-size: 1.6rem; margin-bottom: 4px; }
+.offrir .btn { flex: none; }
+@media (max-width: 700px) { .offrir { flex-direction: column; align-items: flex-start; padding: 22px; } .cadeau { padding: 20px; aspect-ratio: auto; min-height: 250px; } .cadeau::before { right: 30px; width: 16px; } .cadeau > * { max-width: calc(100% - 44px); } }

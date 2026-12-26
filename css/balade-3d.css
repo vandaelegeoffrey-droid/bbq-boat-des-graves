@@ -42,6 +42,10 @@ h1, h2, p { margin:0; }
 .recit { position:fixed; z-index:3; left:max(24px,5vw); bottom:calc(108px + var(--bas)); width:min(400px,calc(100vw - 32px)); padding:16px 20px 18px; border-radius:18px; background:var(--carte); }
 .recit h2 { font:700 1.35rem/1.2 var(--titre); color:var(--terre); }
 .recit p { margin-top:4px; }
+.offrir { display:none; margin-top:12px; }
+[data-etape="2"][data-etat="balade"] .offrir { display:inline-grid; }
+.etiquette { position:fixed; z-index:2; left:0; top:0; padding:10px 16px; border-radius:999px; background:var(--soleil); color:var(--texte); font-weight:800; text-decoration:none; white-space:nowrap; }
+.etiquette[hidden] { display:none; }
 .fin { display:none; flex-wrap:wrap; gap:10px; margin-top:14px; }
 .fin .action { min-height:46px; padding:0 18px; }
 [data-etat="fin"] .fin { display:flex; }
@@ -96,6 +100,7 @@ h1, h2, p { margin:0; }
 @media (max-height:480px) {
   .recit, .accroche { bottom:calc(84px + var(--bas)); left:10px; width:min(330px,46vw); padding:10px 14px 12px; border-radius:16px; }
   .accroche h1 { font-size:1.3rem; } .accroche { left:10px; right:10px; width:auto; max-height:calc(100dvh - 104px); } .accroche p { display:none; } .accroche h2 { margin:6px 0 4px; font-size:.82rem; } .accroche .action { min-height:44px; margin-top:8px; } .pastilles { gap:4px; } .pastilles button { min-height:36px; padding:0 9px; font-size:.8rem; } .moment { margin:0; } .moment button { font-size:.76rem; min-height:26px; } .recit h2 { font-size:1.05rem; } .recit p { font-size:.82rem; line-height:1.3; }
+  .offrir { margin-top:6px; } .fin { margin-top:6px; gap:5px; } .fin .action, .offrir { min-height:36px; padding:0 12px; font-size:.78rem; }
   .commandes { bottom:calc(22px + var(--bas)); padding:4px; } .note { bottom:calc(4px + var(--bas)); font-size:.66rem; }
 }
 @media (prefers-reduced-motion:reduce) { #attente img { animation:none; } }

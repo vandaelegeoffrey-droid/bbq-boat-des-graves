@@ -6,7 +6,7 @@ window.VisitesBF = (function () {
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
   const PAGES = {
-    accueil: '🏠 Accueil (tarifs, réservation)', balade_3d: '🎬 Balade en 3D', evjf_evg_bordeaux: '🎉 EVJF / EVG', repas_entreprise_seminaire_bordeaux: '💼 Repas d\'entreprise, séminaire',
+    accueil: '🏠 Accueil (tarifs, réservation)', balade_3d: '🎬 Balade en 3D', carte_cadeau: '🎁 Carte cadeau', evjf_evg_bordeaux: '🎉 EVJF / EVG', repas_entreprise_seminaire_bordeaux: '💼 Repas d\'entreprise, séminaire',
     sortie_ce_cse_comite_entreprise_gironde: '🏢 Sortie CE / CSE', anniversaire_sortie_entre_amis_gironde: '🎂 Anniversaire, sortie entre amis',
     diner_sur_l_eau_bordeaux: '🌅 Dîner sur l\'eau', activite_insolite_bordeaux_gironde: '✨ Activité insolite', reglement: '📜 Règlement',
     cgv: '📄 Conditions générales de vente', confidentialite: '🔒 Confidentialité', page_404: '⚠️ Page introuvable (404)',
@@ -20,7 +20,7 @@ window.VisitesBF = (function () {
   const PAYS = { france: '🇫🇷 France', belgique: '🇧🇪 Belgique', suisse: '🇨🇭 Suisse', luxembourg: '🇱🇺 Luxembourg', monaco: '🇲🇨 Monaco', royaume_uni: '🇬🇧 Royaume-Uni', irlande: '🇮🇪 Irlande', espagne: '🇪🇸 Espagne', portugal: '🇵🇹 Portugal', allemagne: '🇩🇪 Allemagne', pays_bas: '🇳🇱 Pays-Bas', italie: '🇮🇹 Italie', canada: '🇨🇦 Canada', etats_unis: '🇺🇸 États-Unis', outre_mer: '🏝️ Outre-mer', europe: '🇪🇺 Autre pays d\'Europe', america: '🌎 Amériques', africa: '🌍 Afrique', asia: '🌏 Asie', australia: '🌏 Océanie', inconnu: 'Inconnu', utc: 'Inconnu (heure UTC)' };
   const FORMULES = { petit_dej: 'Petit déjeuner', midi: 'Déjeuner', apres_midi: 'Apéro', soiree: 'Soirée', demi_matin: 'Demi-journée matin', demi_soir: 'Demi-journée soir', journee: 'Journée' };
   const ACTIONS = {
-    reservation_envoyee: '✅ Demande de réservation envoyée', debut_boat_booking_form: '📝 Formulaire de réservation commencé',
+    reservation_envoyee: '✅ Demande de réservation envoyée', carte_cadeau_envoyee: '🎁 Demande de carte cadeau envoyée', debut_carte_cadeau_form: '🎁 Formulaire carte cadeau commencé', debut_balade_3d: '🎬 Balade en 3D lancée', debut_boat_booking_form: '📝 Formulaire de réservation commencé',
     clic_reserver: '👉 Clic sur « Réserver »', clic_telephone: '📞 Clic sur le téléphone', clic_email: '📧 Clic sur l\'e-mail',
     clic_sms_whatsapp: '💬 Clic SMS / WhatsApp', clic_itineraire: '🗺️ Clic itinéraire / carte', clic_reseaux_sociaux: '📱 Clic vers les réseaux sociaux',
   };

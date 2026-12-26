@@ -9,7 +9,7 @@ import {
   PlaneGeometry, SphereGeometry, ShaderMaterial, Mesh, Matrix4, Vector2, Vector3, Vector4, TextureLoader, CanvasTexture, DoubleSide, DynamicDrawUsage,
 } from './three-r188.min.js';
 import { maille, hasard, textureFeuillage, arbreFeuillu, arbreLointain, touffe, village, OBJETS } from './formes.js';
-import { LIEU, ACCUEIL, CHEMIN, ACCES, RAMPE, CHEMIN_9_10, ENTREE, enAccueil } from './lieu.js';
+import { LIEU, ACCUEIL, CHEMIN, ACCES, RAMPE, CHEMIN_9_10, ENTREE, enAccueil } from './lieu.js?v=20261226e';
 
 const V = '20261226';
 const borne = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -221,6 +221,11 @@ export async function creerMonde({ rendu, cam, tactile }) {
     const { cap, lac, passerelle: w } = ACCUEIL, en = (u, n) => { const q = enAccueil(u, n); return [q.x, q.z]; }, h0 = sol(...en(0, 0));
     for (const [nom, u, n, a, ...o] of ACCUEIL.objets) auSol(nom, ...en(u, n), cap + a, ...o);
     for (const [pays, u] of ACCUEIL.drapeaux) { const [x, z] = en(u, -2.1), o = poser(forme('drapeau', pays), x, h0 + 1.75, z, cap + Math.PI * .5 - .5); o.rotation.z = -.16; }
+    {   // l'étal des cartes cadeaux et son enseigne
+      const b = ACCUEIL.boutique, [x, z] = en(b.u, b.n), o = auSol('boutique', x, z, cap + b.cap), c = document.createElement('canvas'); c.width = 1024; c.height = 176; const q = c.getContext('2d');
+      const peindre = () => { q.fillStyle = '#b4501e'; q.fillRect(0, 0, 1024, 176); q.fillStyle = '#fff4e6'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '700 104px Fraunces, Georgia, serif'; q.fillText('Cartes cadeaux', 512, 94, 960); }; peindre();
+      const t = new CanvasTexture(c); t.anisotropy = 8; if (document.fonts) document.fonts.load('700 104px Fraunces').then(() => { peindre(); t.needsUpdate = true; }).catch(() => {}); const s = new Mesh(new PlaneGeometry(2.3, .395), mat({ uniforms: { uTexte: { value: t } }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }', fragmentShader: `${GLSL} uniform sampler2D uTexte; varying vec2 vU; varying vec3 vP; void main(){ gl_FragColor=vec4(voile(texture2D(uTexte,vU).rgb,vP),1.); }` })); s.position.set(0, .46, .342); o.add(s);
+    }
     auSol('sanitaires', ACCUEIL.sanitaires.x, ACCUEIL.sanitaires.z, ACCUEIL.sanitaires.cap); auSol('tronc', ACCUEIL.arbre.x, ACCUEIL.arbre.z, 0, .62, 9, .03, .5);
     for (const [x, z, h, g] of ACCUEIL.saules) auSol('saule', x, z, g, h, g);
     const [px, pz] = en(w.u, w.n), hp = sol(px, pz); poser(forme('passerelle', w.longueur, hp - T.lac - .42), px, hp, pz, lac);

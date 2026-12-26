@@ -296,3 +296,12 @@ a.resa { display: block; text-decoration: none; color: inherit; border-left-colo
   .kpis--visites { grid-template-columns: 1fr 1fr; }
   .v-courbe { height: 180px; gap: 1px; }
 }
+
+/* Cartes cadeaux */
+.carte-cadeau { background: var(--blanc); border: 1px solid var(--bord); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.carte-cadeau summary { display: flex; align-items: center; gap: 16px; cursor: pointer; }
+.carte-cadeau summary > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.carte-cadeau summary strong { font-size: 1.15rem; color: var(--orange-dark); }
+.carte-cadeau small { display: block; color: var(--gris); }
+.carte-cadeau p { margin-top: 10px; }
+#attente-cartes { cursor: pointer; }
