@@ -10,8 +10,8 @@ import { WebGLRenderer, PerspectiveCamera, Vector3 } from './three-r188.min.js';
 import { creerMonde, GLSL } from './monde.js?v=20261226f';
 import { ACCUEIL, enAccueil } from './lieu.js?v=20261226f';
 import { hasard } from './formes.js';
-import { FORMULES, MENUS, propose, heureEcrite } from './offre.js?v=20261226f';
-import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226c';
+import { FORMULES, MENUS, CUISSON, propose, heureEcrite } from './offre.js?v=20261226g';
+import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226g';
 import { creerConvives, OBJET } from './convives.js?v=20261226c';
 
 import { creerNature } from './nature.js?v=20261226f';
@@ -28,11 +28,11 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, tactile = 
 const BRIEFING = 11.5, MARCHE = 17.5, VITESSE = 1.55, RAMPE = 20.5, QUAI_VU = 31, ABORD = 38, DEPART = 47, LARGE = 60, TOUR = 75, OISEAUX = 88, POISSONS = 95, COIN = 102, FIN = 118;
 const ETAPES = [
   { pose: 0, court: 'Le lac', titre: 'Un lac privé, vu du ciel', texte: 'À 30 km au sud de Bordeaux, un lac entouré d\'arbres, au calme. Votre sortie commence ici.' },
-  { pose: 10.8, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: 'Vous arrivez 15 minutes avant l\'heure de départ, avec vos grillades ou les mains dans les poches.' },
-  { pose: 14.5, court: 'Le briefing', titre: 'Un petit briefing, et c\'est parti', texte: 'Conduite du bateau, gilets, barbecue, zone de navigation : l\'équipe vous montre tout. C\'est inclus, et votre temps sur l\'eau n\'est pas entamé.' },
+  { pose: 10.8, court: 'L\'accueil', titre: 'On se retrouve à l\'accueil', texte: (f, m) => `Vous arrivez 15 minutes avant l'heure de départ, ${m.id === 'grillades' ? 'avec vos grillades' : 'les mains dans les poches'}.` },
+  { pose: 14.5, court: 'Le briefing', titre: 'Un petit briefing, et c\'est parti', texte: (f, m) => `Conduite du bateau, gilets, ${m.feu ? 'barbecue, ' : ''}zone de navigation : l'équipe vous montre tout. C\'est inclus, et votre temps sur l'eau n'est pas entamé.` },
   { pose: 25.4, court: 'La rampe', titre: 'On descend par la rampe', texte: 'Quelques pas sur la passerelle et vous êtes au bord de l\'eau.' },
   { pose: 34.5, court: 'Le ponton', titre: 'Vos bateaux vous attendent', texte: 'Le Martin-Pêcheur, orange, et Le Pic Vert, vert d\'eau. Jusqu\'à 10 personnes sur chacun.' },
-  { pose: 44.5, court: 'À bord', titre: 'Tout le monde embarque', texte: 'Chacun sa place autour de la table. Gilets, gaz et ustensiles sont fournis, et il n\'y a pas besoin de permis.' },
+  { pose: 44.5, court: 'À bord', titre: 'Tout le monde embarque', texte: (f, m) => `Chacun sa place autour de la table. Gilets${m.feu ? ', gaz' : ''} et ustensiles sont fournis, et il n'y a pas besoin de permis.` },
   { pose: 66, court: 'À table', titre: (f, m) => m.titre, texte: (f, m) => m.texte },
   { pose: 80, court: 'La balade', titre: 'Un petit tour sur l\'eau', texte: f => `Moteur électrique, presque aucun bruit. Vous avez ${f.duree} pour naviguer à votre rythme dans la zone autorisée.` },
   { pose: OISEAUX + 2.6, court: 'Les oiseaux', titre: 'Chut, on observe', texte: 'Un martin-pêcheur et un pic vert, comme nos deux bateaux. Un peu plus loin, un héron et une famille de canards.' },
@@ -94,7 +94,7 @@ async function demarrer() {
   const convives = creerConvives({ monde, GLSL, gens });
   let choix = 0, formule = FORMULES[3], menu = MENUS[0], suite = montage(formule);      // choix du visiteur : bateau (0 orange, 1 vert), créneau, repas
   /** Ce que porte ou lève une personne, selon le repas choisi. */
-  const objetPour = o => menu.feu ? o : o === OBJET.plateau ? OBJET.panier : o === OBJET.bouteille && menu.tasse ? OBJET.rien : o === OBJET.verre && menu.tasse ? OBJET.tasse : o;
+  const objetPour = o => menu.feu && !menu.tasse ? o : o === OBJET.plateau ? OBJET.panier : o === OBJET.bouteille && menu.tasse ? OBJET.rien : o === OBJET.verre && menu.tasse ? OBJET.tasse : o;
 
   const w = ACCUEIL.passerelle, HAUT = sol(...enPlat(w.u, w.n)), ENTREE_RAMPE = [11.3, 1.8], SUITE = [ENTREE_RAMPE, [11.3, 14.5], [12.7, 16.4], [12.7, 21]], ECART = .92, MONTEE = 2.6;
   // Où chacun attend, par groupes, dans le repère de l'accueil (u = le long de la clôture, n = vers le lac)
@@ -206,7 +206,7 @@ async function demarrer() {
   }
   function choisirFormule(f, m) {
     if (!m || !propose(m, f)) m = MENUS.find(q => q.id === f.menu); bMenus.forEach((b, k) => { b.hidden = !propose(MENUS[k], f); });
-    const q = suite.findLastIndex(b => b[1] <= t); formule = f; suite = montage(f); if (!fini) t = min(t, suite[q][2] - .1); marquer(bFormules, FORMULES, f); choisirMenu(m);
+    const q = suite.findLastIndex(b => b[1] <= t); formule = f; suite = montage(f); $('note-repas').textContent = CUISSON.includes(f.id) ? 'Cuisson possible sur ce créneau.' : 'Créneau trop court pour cuisiner : repas sans cuisson.'; if (!fini) t = min(t, suite[q][2] - .1); marquer(bFormules, FORMULES, f); choisirMenu(m);
     try { sessionStorage.setItem('balade-formule', f.id); } catch { /* navigation privée */ }
   }
   const bFormules = pastilles('formules', FORMULES, f => choisirFormule(f)), bMenus = pastilles('menus', MENUS, m => choisirMenu(m));

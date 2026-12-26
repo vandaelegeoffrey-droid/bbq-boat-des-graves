@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261226f">
+  <link rel="stylesheet" href="css/style.css?v=20261226g">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
   <script type="application/ld+json">
@@ -153,7 +153,7 @@
     {
      "@type": "Offer",
      "name": "Formule Petit déjeuner",
-     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 1 h 30, de 9 h à 10 h 30. Barbecue gaz, gaz, ustensiles, gilets et initiation inclus.",
+     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 1 h 30, de 9 h à 10 h 30. Créneau sans cuisson à bord. Ustensiles, gilets et initiation inclus.",
      "price": "70",
      "priceCurrency": "EUR",
      "url": "https://lesbarbecuesflottants.fr/#tarifs",
@@ -181,7 +181,7 @@
     {
      "@type": "Offer",
      "name": "Formule Apéro",
-     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 2 h, de 15 h 30 à 17 h 30. Barbecue gaz, gaz, ustensiles, gilets et initiation inclus.",
+     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 2 h, de 15 h 30 à 17 h 30. Créneau sans cuisson à bord. Ustensiles, gilets et initiation inclus.",
      "price": "110",
      "priceCurrency": "EUR",
      "url": "https://lesbarbecuesflottants.fr/#tarifs",
@@ -304,7 +304,15 @@
      "name": "Le matériel de barbecue est-il fourni ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Le gaz, les pinces et les ustensiles de base sont fournis avec toutes les formules. Vous apportez vos aliments, ou vous choisissez nos plateaux en option."
+      "text": "Le gaz, les pinces et les ustensiles de base sont fournis sur tous les créneaux avec cuisson : déjeuner, soirée, demi-journée et journée. Vous apportez vos aliments, ou vous choisissez nos plateaux en option."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Peut-on cuisiner à bord sur tous les créneaux ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont trop courts pour un repas avec cuisson : on y sert des repas froids, prêts à déguster. Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée."
      }
     },
     {
@@ -504,6 +512,7 @@
           <div class="formule__horaire">1 h 30 · 9 h – 10 h 30</div>
           <div class="formule__prix">70 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>7 € / pers.</strong> à 10</div>
+          <div class="formule__repas formule__repas--froid">🥐 Sans cuisson</div>
           <a href="#reservation" class="btn btn--contour" data-formule="petit-dej">Choisir</a>
         </div>
         <div class="formule">
@@ -512,6 +521,7 @@
           <div class="formule__horaire">3 h · 11 h 30 – 14 h 30</div>
           <div class="formule__prix">210 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>21 € / pers.</strong> à 10</div>
+          <div class="formule__repas">🔥 Cuisson à bord</div>
           <a href="#reservation" class="btn btn--contour" data-formule="midi">Choisir</a>
         </div>
         <div class="formule">
@@ -520,6 +530,7 @@
           <div class="formule__horaire">2 h · 15 h 30 – 17 h 30</div>
           <div class="formule__prix">110 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>11 € / pers.</strong> à 10</div>
+          <div class="formule__repas formule__repas--froid">🧀 Sans cuisson</div>
           <a href="#reservation" class="btn btn--contour" data-formule="apres-midi">Choisir</a>
         </div>
         <div class="formule formule--phare">
@@ -529,6 +540,7 @@
           <div class="formule__horaire">3 h · 18 h – 21 h</div>
           <div class="formule__prix">210 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>21 € / pers.</strong> à 10</div>
+          <div class="formule__repas">🔥 Cuisson à bord</div>
           <a href="#reservation" class="btn btn--plein" data-formule="soiree" style="color:#fff;">Choisir</a>
         </div>
         <div class="formule">
@@ -537,6 +549,7 @@
           <div class="formule__horaire">4 h · 10 h – 14 h</div>
           <div class="formule__prix">270 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>27 € / pers.</strong> à 10</div>
+          <div class="formule__repas">🔥 Cuisson à bord</div>
           <a href="#reservation" class="btn btn--contour" data-formule="demi-matin">Choisir</a>
         </div>
         <div class="formule">
@@ -545,6 +558,7 @@
           <div class="formule__horaire">4 h · 16 h – 20 h</div>
           <div class="formule__prix">270 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>27 € / pers.</strong> à 10</div>
+          <div class="formule__repas">🔥 Cuisson à bord</div>
           <a href="#reservation" class="btn btn--contour" data-formule="demi-soir">Choisir</a>
         </div>
         <div class="formule formule--complete">
@@ -554,10 +568,11 @@
           <div class="formule__horaire">8 h · 9 h – 17 h</div>
           <div class="formule__prix">390 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>39 € / pers.</strong> à 10</div>
+          <div class="formule__repas">🔥 Cuisson à bord</div>
           <a href="#reservation" class="btn btn--contour" data-formule="journee">Choisir</a>
         </div>
       </div>
-      <p class="inclus">Toujours inclus : bateau électrique, barbecue gaz et gaz, ustensiles, gilets de sauvetage, initiation à la navigation.</p>
+      <p class="inclus">Toujours inclus : bateau électrique, ustensiles, gilets de sauvetage, initiation à la navigation. Barbecue et gaz inclus sur les créneaux avec cuisson.</p>
     </div>
   </section>
 
@@ -566,12 +581,34 @@
       <div class="section-head">
         <span class="label">Options à bord</span>
         <h2>Venez les mains dans les poches</h2>
-        <p>Apportez vos grillades et vos boissons, ou laissez-nous préparer le bateau.</p>
+        <p>Le repas dépend de la durée de votre sortie : voici ce qui est possible sur chaque créneau.</p>
       </div>
-      <div class="options">
-        <div class="option"><div class="option__icone">🥐</div><strong>Petit déjeuner</strong><span>12 € / pers.</span><ul class="option__detail"><li>Viennoiseries</li><li>Jus de fruits</li><li>Café ou thé</li></ul></div>
-        <div class="option"><div class="option__icone">🧀</div><strong>Plateau apéro</strong><span>12 € / pers.</span><ul class="option__detail"><li>Fromages</li><li>Charcuterie</li><li>Tapenades</li><li>Pain</li></ul></div>
-        <div class="option"><div class="option__icone">🥩</div><strong>Plateau viande</strong><span>20 € / pers.</span><ul class="option__detail"><li>Par personne : 1 saucisse, 1 merguez et 1 brochette</li><li>Un accompagnement froid (taboulé, salade d'été)</li><li>Sauces et pain</li></ul></div>
+      <div class="repas">
+        <div class="repas__groupe">
+          <h3>Petit déjeuner</h3>
+          <p class="repas__creneau">9 h – 10 h 30 · sans cuisson</p>
+          <div class="option"><div class="option__icone">🥐</div><strong>Petit déjeuner</strong><span>12 € / pers.</span><ul class="option__detail"><li>Viennoiseries</li><li>Jus de fruits</li><li>Café ou thé</li></ul></div>
+        </div>
+        <div class="repas__groupe">
+          <h3>Apéro</h3>
+          <p class="repas__creneau">15 h 30 – 17 h 30 · sans cuisson</p>
+          <div class="option"><div class="option__icone">🧀</div><strong>Plateau apéro</strong><span>12 € / pers.</span><ul class="option__detail"><li>Fromages</li><li>Charcuterie</li><li>Tapenades</li><li>Pain</li></ul></div>
+        </div>
+        <div class="repas__groupe repas__groupe--large">
+          <h3>Déjeuner, soirée, demi-journée, journée</h3>
+          <p class="repas__creneau">3 h et plus · cuisson à bord 🔥</p>
+          <div class="options options--4">
+            <div class="option"><div class="option__icone">🥩</div><strong>Plateau viande, à griller</strong><span>20 € / pers.</span><ul class="option__detail"><li>Par personne : 1 saucisse, 1 merguez et 1 brochette</li><li>Un accompagnement froid (taboulé, salade d'été)</li><li>Sauces et pain</li></ul></div>
+            <div class="option"><div class="option__icone">🍔</div><strong>Menu hamburger</strong><span>18 € / pers.</span><ul class="option__detail"><li>Steak haché de bœuf de 150 g et bacon à griller</li><li>Pain brioché, cheddar, crudités</li><li>Pommes de terre à dorer et coleslaw</li></ul></div>
+            <div class="option"><div class="option__icone">🍕</div><strong>Menu pizza</strong><span>16 € / pers.</span><ul class="option__detail"><li>Deux petites pizzas chacun, à garnir et à cuire à bord</li><li>Mozzarella, jambon, chorizo, légumes grillés</li><li>Grande salade verte</li></ul></div>
+            <div class="option"><div class="option__icone">🍳</div><strong>Brunch, au déjeuner seulement</strong><span>30 € / pers.</span><ul class="option__detail"><li>Bacon, œufs et pommes de terre à griller</li><li>Pain perdu de brioche, pancakes, avocat</li><li>Gâteaux, boissons chaudes et jus de fruits</li></ul></div>
+          </div>
+          <p class="repas__aussi">Ou vos propres grillades. Le plateau apéro est possible aussi, et le petit déjeuner si vous partez le matin à 9 h ou 10 h.</p>
+        </div>
+      </div>
+      <p class="repas__regle">Les créneaux Petit déjeuner et Apéro sont trop courts pour cuisiner à bord : on y sert des repas prêts à déguster.</p>
+      <h3 class="repas__titre">À ajouter sur tous les créneaux</h3>
+      <div class="options options--4">
         <div class="option"><div class="option__icone">🥧</div><strong>Dessert</strong><span>8 € / pers.</span><ul class="option__detail"><li>Une tarte aux fruits de saison</li><li>Ou des mignardises</li></ul></div>
         <div class="option"><div class="option__icone">☕</div><strong>Café</strong><span>15 € / bateau</span><ul class="option__detail"><li>Thermos de 10 tasses</li></ul></div>
         <div class="option"><div class="option__icone">🌹</div><strong>Pétales de rose</strong><span>30 €</span><ul class="option__detail"><li>Pétales de rose disposés à bord</li></ul></div>
@@ -627,7 +664,8 @@
         <details><summary>Peut-on privatiser les bateaux pour un anniversaire, un EVJF ou une sortie d'entreprise ?</summary><p>Oui. Chaque bateau accueille jusqu'à 10 personnes et les deux bateaux peuvent être réservés ensemble pour 20 personnes. Pour un groupe, un CSE ou une entreprise, appelez le 06 98 09 48 89.</p></details>
         <details><summary>Faut-il un permis bateau ?</summary><p>Non. Nos bateaux électriques se pilotent sans permis sur un plan d'eau privé. Une initiation de 15 minutes est incluse dans chaque réservation. Le barreur doit être majeur.</p></details>
         <details><summary>Combien de personnes par bateau ?</summary><p>Chaque bateau accueille jusqu'à 10 personnes. Au-delà, vous pouvez réserver les deux bateaux en même temps : contactez-nous pour un tarif groupe.</p></details>
-        <details><summary>Le matériel de barbecue est-il fourni ?</summary><p>Le gaz, les pinces et les ustensiles de base sont fournis avec toutes les formules. Vous apportez vos aliments, ou vous choisissez nos plateaux en option.</p></details>
+        <details><summary>Le matériel de barbecue est-il fourni ?</summary><p>Le gaz, les pinces et les ustensiles de base sont fournis sur tous les créneaux avec cuisson : déjeuner, soirée, demi-journée et journée. Vous apportez vos aliments, ou vous choisissez nos plateaux en option.</p></details>
+        <details><summary>Peut-on cuisiner à bord sur tous les créneaux ?</summary><p>Non. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont trop courts pour un repas avec cuisson : on y sert des repas froids, prêts à déguster. Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée.</p></details>
         <details><summary>Peut-on apporter de l'alcool ?</summary><p>Oui, vous pouvez apporter vos boissons, à consommer avec modération. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute.</p></details>
         <details><summary>Quelle est l'autonomie des bateaux ?</summary><p>Les batteries sont chargées avant chaque sortie et couvrent largement la durée de nos formules. Le moteur électrique est silencieux : vous profitez du calme du lac.</p></details>
         <details><summary>Quand ouvrez-vous ?</summary><p>L'ouverture est prévue le 1er mars 2027, pour une saison de mars à octobre. Vous pouvez dès maintenant envoyer une demande de pré-réservation : nous vous confirmons la date par email ou par téléphone.</p></details>
@@ -691,11 +729,15 @@
             </select>
           </div>
           <div class="champ">
-            <span class="champ__titre">Options à bord</span>
+            <span class="champ__titre">Repas et options à bord</span>
+            <p id="bf-repas-note" class="repas-note" aria-live="polite"></p>
             <div class="choix choix--options">
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-petit-dej" data-price="12"><span class="choix__boite"><span>🥐 Petit déjeuner</span><em>+12 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-apero" data-price="12"><span class="choix__boite"><span>🧀 Plateau apéro</span><em>+12 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-viande" data-price="20"><span class="choix__boite"><span>🥩 Plateau viande</span><em>+20 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-petit-dej" data-price="12" data-creneaux="petit-dej demi-matin journee"><span class="choix__boite"><span>🥐 Petit déjeuner</span><em>+12 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-apero" data-price="12" data-creneaux="apres-midi midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🧀 Plateau apéro</span><em>+12 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-viande" data-price="20" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🥩 Plateau viande</span><em>+20 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-burger" data-price="18" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍔 Menu hamburger</span><em>+18 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-pizza" data-price="16" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍕 Menu pizza</span><em>+16 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-brunch" data-price="30" data-creneaux="midi"><span class="choix__boite"><span>🍳 Brunch</span><em>+30 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-dessert" data-price="8"><span class="choix__boite"><span>🥧 Dessert</span><em>+8 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-cafe" data-price="15" data-flat="true"><span class="choix__boite"><span>☕ Café</span><em>+15 €</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-roses" data-price="30" data-flat="true"><span class="choix__boite"><span>🌹 Pétales de rose</span><em>+30 €</em></span></label>
@@ -733,7 +775,7 @@
           <div class="recap__ligne"><span>Options</span><span id="bsum-opts">—</span></div>
           <div class="recap__total"><span>Total estimé</span><span id="bsum-total">—</span></div>
           <p class="recap__inclus" id="bsum-par-pers"></p>
-          <p class="recap__inclus">Inclus : barbecue gaz, gaz, ustensiles, gilets de sauvetage, initiation de 15 minutes.</p>
+          <p class="recap__inclus" id="bsum-inclus">Inclus : barbecue gaz, gaz, ustensiles, gilets de sauvetage, initiation de 15 minutes.</p>
           <div class="recap__aide">Une question, un groupe de plus de 10 personnes ?<br><a href="tel:0698094889">06 98 09 48 89</a></div>
         </aside>
       </div>
@@ -783,7 +825,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
-  <script src="js/reservation.js?v=20261226"></script>
+  <script src="js/reservation.js?v=20261226g"></script>
   <script src="js/disponibilites.js?v=20261213"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>
