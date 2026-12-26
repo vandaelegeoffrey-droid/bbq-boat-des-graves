@@ -53,6 +53,15 @@
     if (occ && sel && Array.from(sel.options).some(o => o.value === occ)) sel.value = occ;
   } catch (e) { /* sans effet */ }
 
+  // Pré-coche la formule et l'option choisies dans la balade en 3D (?formule=soiree&option=bopt-viande)
+  try {
+    const q = new URLSearchParams(location.search);
+    const radio = Array.from(document.querySelectorAll('input[name="bformule"]')).find(r => r.value === q.get('formule'));
+    const option = Array.from(document.querySelectorAll('.boat-opt-cb')).find(o => o.id === q.get('option'));
+    if (radio) radio.checked = true;
+    if (option) option.checked = true;
+  } catch (e) { /* sans effet */ }
+
   function majRecap() {
     const c = calcul();
     const date = dateInput.value;

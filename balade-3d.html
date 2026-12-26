@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
-  <link rel="stylesheet" href="css/balade-3d.css?v=20261226">
+  <link rel="stylesheet" href="css/balade-3d.css?v=20261226c">
 </head>
 <body data-etat="debut">
   <canvas id="scene" aria-label="Balade en 3D sur le lac de Podensac, en bateau barbecue"></canvas>
@@ -42,15 +42,22 @@
   <main>
     <section class="accroche" aria-label="Présentation">
       <h1>Votre sortie en bateau barbecue, en 3D</h1>
-      <p>De l'accueil jusqu'au bout du lac : une minute et demie pour voir à quoi ressemblera votre balade. Le bateau orange ou le vert d'eau ? Choisissez en haut à droite.</p>
+      <p>Choisissez votre créneau et votre repas, puis embarquez : moins d'une minute pour voir à quoi ressemblera votre sortie.</p>
+      <h2 id="t-formules">Votre créneau</h2>
+      <div class="pastilles" id="formules" role="group" aria-labelledby="t-formules"></div>
+      <h2 id="t-menus">Votre repas à bord</h2>
+      <div class="pastilles" id="menus" role="group" aria-labelledby="t-menus"></div>
       <button type="button" class="action plein" id="b-debut">Commencer la balade</button>
     </section>
 
-    <section class="recit" aria-live="polite">
-      <h2 id="titre"></h2>
-      <p id="texte"></p>
+    <section class="recit" aria-label="Récit de la balade">
+      <div class="moment"><span id="heure"></span><button type="button" id="b-regler">Changer de créneau ou de repas</button></div>
+      <div aria-live="polite">
+        <h2 id="titre"></h2>
+        <p id="texte"></p>
+      </div>
       <div class="fin">
-        <a class="action plein" href="./#reservation">Pré-réserver ma sortie</a>
+        <a class="action plein" id="l-reserver" href="./#reservation">Pré-réserver ma sortie</a>
         <button type="button" class="action" id="b-revoir">Revoir la balade</button>
       </div>
     </section>
@@ -67,7 +74,7 @@
   <div id="attente"><img src="images/logo-icone.png" alt="" width="96" height="96"><p>On prépare les bateaux…</p></div>
   <noscript><p class="secours">Cette balade a besoin de JavaScript. <a href="./#bateaux">Voir les bateaux en images</a></p></noscript>
 
-  <script type="module" src="js/balade-3d/balade.js?v=20261226b"></script>
+  <script type="module" src="js/balade-3d/balade.js?v=20261226c"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>
 </html>

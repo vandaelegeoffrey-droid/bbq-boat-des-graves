@@ -11,7 +11,7 @@ import { maille, teinte } from './formes.js';
 const CORPS = 0, TETE = 9;
 // Teintes de chacun : 1 peau, 2 haut, 3 bas, 4 cheveux ; 0 = couleur fixe
 const FIXE = 0, PEAU = 1, HAUT = 2, BAS = 3, CHEVEUX = 4;
-export const OBJET = { rien: 0, glaciere: 21, plateau: 22, panier: 23, bouteille: 24, verre: 25, pince: 26 };
+export const OBJET = { rien: 0, glaciere: 21, plateau: 22, panier: 23, bouteille: 24, verre: 25, pince: 26, tasse: 27, gilet: 28 };
 const X = [1, 1, 1];
 
 function silhouette() {
@@ -50,6 +50,11 @@ function silhouette() {
   partie(8, FIXE, OBJET.bouteille, () => { m.coque([[.62, .04, .04, .02, .21], [.8, .04, .04, .02, .21], [.88, .015, .015, .02, .21], [.96, .015, .015, .02, .21]], teinte('#e8a38f'), 10); });
   partie(8, FIXE, OBJET.verre, () => { m.tige([.04, .87, .21], [.12, .87, .21], .005, .005, teinte('#dfe9ea'), 5); m.tige([.12, .87, .21], [.135, .87, .21], .012, .034, teinte('#ef9a86'), 10); m.tige([.135, .87, .21], [.165, .87, .21], .034, .038, teinte('#ef9a86'), 10); m.tige([.165, .87, .21], [.21, .87, .21], .038, .032, teinte('#dfe9ea'), 10); });
   partie(8, FIXE, OBJET.pince, () => { for (const e of [-.012, .012]) m.tige([0, .86, .21 + e], [.02, .55, .21 + e * 1.8], .006, .005, teinte('#b9bdbf'), 5); });
+  partie(8, FIXE, OBJET.tasse, () => { m.tige([.045, .87, .21], [.13, .87, .21], .028, .037, teinte('#fbf5ea'), 12); m.tige([.128, .87, .21], [.131, .87, .21], .034, .034, teinte('#4a2c1b'), 10); });
+  partie(CORPS, FIXE, OBJET.gilet, () => {      // gilet de sauvetage tenu devant soi
+    const G = teinte('#f2571f'), B = teinte('#f5e9a8'), S = teinte('#2b2f36'); for (const z of [-.105, .105]) { m.boite(.34, .92, z, .075, .4, .165, G); m.boite(.34, 1.32, z * 1.05, .07, .13, .09, G); m.boite(.345, 1.17, z, .078, .04, .168, B); }
+    for (const y of [1.0, 1.09]) { m.boite(.345, y, 0, .085, .026, .39, S); m.boite(.392, y - .005, 0, .012, .038, .055, teinte('#e9e4d8')); }
+  });
   const g = m.finir(); return { g, os, te, st };
 }
 

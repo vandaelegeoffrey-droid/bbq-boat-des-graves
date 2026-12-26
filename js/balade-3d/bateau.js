@@ -54,23 +54,64 @@ function coque(couleur, sens) {
   return m.finir();
 }
 
-/** Ce que les convives apportent : assiettes, verres, salades, pain, et les grillades sur le grill. */
-function couvert(sens) {
-  const m = maille(), al = hasard(sens > 0 ? 8 : 9), VERRE = teinte('#dfe9ea'), ROSE = teinte('#ef9a86'), V = ['#6f9a3c', '#86b04a', '#c8412f', '#e9c84a', '#4f7d31'].map(teinte);
+/** Le repas dressé sur la table et sur le grill, selon le menu choisi (voir offre.js). */
+function couvert(sens, menu) {
+  const m = maille(), al = hasard(sens > 0 ? 8 : 9), VERRE = teinte('#dfe9ea'), BOISSON = teinte(menu.tasse ? '#f2a53a' : '#ef9a86'), V = ['#6f9a3c', '#86b04a', '#c8412f', '#e9c84a', '#4f7d31'].map(teinte), BOIS = teinte('#a9763e'), SAUCISSE = teinte('#b9713c'), MERGUEZ = teinte('#9b3a22'), PAIN = teinte('#d08a3f'), STEAK = teinte('#6b3a24'), FROMAGE = teinte('#f0c04a');
+  const VIANDE = ['#a14b2a', '#8b3f24', '#c8412f', '#e2a53a', '#6f8f35', '#b86a3a'].map(teinte), autour = (r, a) => { const [x, , z] = polaire(r, a * sens, 0); return [x, z]; };
+  const verdure = (x, z, r) => { for (let k = 0; k < 5; k++) m.boule(x + (al() - .5) * r, .918, z + (al() - .5) * r, .014, .009, .014, V[al() * 5 | 0], 6, 4); };
+  const brochette = (x, y, z, l) => { m.tige([x, y, z - l - .03], [x, y, z + l + .03], .004, .004, BAGUETTE, 4); for (let q = -l; q < l; q += .047) m.boite(x + (al() - .5) * .006, y - .016, z + q, .036, .034, .038, fonce(VIANDE[al() * 6 | 0], .85 + al() * .3)); };
+  const burger = (x, y, z, r) => { m.dome(x, y, z, r, r * .3, r, PAIN, 0, 14, 3); m.dome(x, y + r * .28, z, r * 1.08, r * .1, r * 1.08, V[1], 0, 9, 2); m.dome(x, y + r * .36, z, r * 1.02, r * .3, r * 1.02, STEAK, 0, 14, 3); m.dome(x, y + r * .62, z, r * 1.05, r * .08, r * 1.05, FROMAGE, 0, 5, 2); m.dome(x, y + r * .68, z, r, r * .75, r, PAIN, 0, 16, 5); for (let k = 0; k < 7; k++) { const a = al() * 6.28, q = al() * r * .6; m.boule(x + Math.cos(a) * q, y + r * .68 + r * .75 * Math.sqrt(1 - (q / r) ** 2), z + Math.sin(a) * q, .004, .003, .004, teinte('#f7e6bd'), 5, 3); } };
+  const pizza = (x, y, z, r) => { m.dome(x, y, z, r, .022, r, PAIN, 0, 20, 3); m.dome(x, y + .012, z, r * .84, .014, r * .84, teinte('#c8412f'), 0, 18, 2); for (let k = 0; k < 9; k++) { const a = al() * 6.28, q = Math.sqrt(al()) * r * .66; m.dome(x + Math.cos(a) * q, y + .021, z + Math.sin(a) * q, r * .2, .008, r * .17, k % 3 ? teinte('#fbeecb') : V[al() < .5 ? 0 : 4], 0, 8, 2); } };
+  const croissant = (x, y, z, cap, k = 1) => { for (let i = -3; i <= 3; i++) { const a = i * .42, r = .055 * k; m.boule(x + Math.cos(cap + a) * r, y + .018 * k, z + Math.sin(cap + a) * r, (.027 - Math.abs(i) * .005) * k, (.024 - Math.abs(i) * .0045) * k, (.027 - Math.abs(i) * .005) * k, fonce(teinte('#c9843a'), i % 2 ? 1.06 : .92), 8, 6); } };
+  const planche = (a, l = .34, r = .62) => { const [x, z] = autour(r, a); m.boite(x, .9, z, l, .025, .22, BOIS); return [x, .925, z]; };
+  const bol = (a, coul, contenu, r = 1) => { const [x, z] = autour(.62, a); m.coque([[.9, .06 * r, .06 * r, x, z], [.93, .11 * r, .11 * r, x, z], [.975, .135 * r, .135 * r, x, z]], teinte(coul), 16); if (typeof contenu === 'string') m.dome(x, .955, z, .125 * r, .018, .125 * r, teinte(contenu), 0, 14, 2); else for (let k = 0; k < 46; k++) { const b = al() * 6.28, q = Math.sqrt(al()) * .11; m.boule(x + Math.cos(b) * q, .965 + (.11 - q) * .35, z + Math.sin(b) * q, .024, .014, .02, fonce(contenu[al() * contenu.length | 0], .8 + al() * .4), 6, 4); } };
+  const bouteille = (a, coul) => { const [x, z] = autour(.62, a); m.coque([[.9, .045, .045, x, z], [1.06, .045, .045, x, z], [1.13, .016, .016, x, z], [1.2, .016, .016, x, z]], teinte(coul), 12); };
+  const pain = a => { const [x, , z] = planche(a); for (let k = 0; k < 4; k++) m.boule(x - .1 + k * .066, .955, z + (al() - .5) * .04, .032, .03, .1, fonce(BAGUETTE, .9 + al() * .2)); };
+
+  // une assiette et un verre par personne
+  const ASSIETTE = {
+    grillades: (x, z, s) => { m.boule(s[0], s[1], s[2], .045, .014, .02, teinte('#a5532c')); verdure(x, z, .09); },
+    viande: (x, z) => { m.boule(x - .03, .93, z, .013, .013, .055, SAUCISSE, 8, 6); m.boule(x, .928, z + .005, .010, .010, .055, MERGUEZ, 8, 6); brochette(x + .035, .93, z, .05); verdure(x, z, .11); },
+    apero: (x, z) => { for (let k = 0; k < 3; k++) m.dome(x - .035 + k * .03, .915, z - .03, .026, .005, .026, teinte('#b8493f'), 0, 10, 2); m.boite(x, .915, z + .035, .05, .022, .03, FROMAGE); m.boule(x + .045, .925, z + .02, .022, .014, .034, BAGUETTE, 8, 5); },
+    'petit-dej': (x, z) => croissant(x, .915, z, al() * 6.28, 1.05),
+    burger: (x, z) => { burger(x - .015, .915, z, .058); for (let k = 0; k < 7; k++) m.boite(x + .055 + (al() - .5) * .04, .915 + k * .004, z + (al() - .5) * .07, .01, .01, .05, teinte('#e9b949')); },
+    pizza: (x, z) => pizza(x, .915, z, .085),
+  }[menu.id];
   for (let i = 0; i < 10; i++) {
-    const a = place(i, sens), [x, , z] = polaire(.86, a, 0); m.dome(x, .9, z, .115, .014, .115, teinte('#fbfaf6'), 0, 18, 2); m.dome(x, .912, z, .08, .005, .08, teinte('#efece4'), 0, 16, 2);
-    const s = polaire(.86, a + sens * .06, .918); m.boule(s[0], s[1], s[2], .045, .014, .02, teinte('#a5532c')); for (let k = 0; k < 5; k++) m.boule(x + (al() - .5) * .09, .918, z + (al() - .5) * .09, .014, .009, .014, V[al() * 5 | 0], 6, 4);
-    const [vx, , vz] = polaire(.76, a + .17 * sens, 0); m.tige([vx, .9, vz], [vx, .985, vz], .005, .005, VERRE, 5); m.dome(vx, .9, vz, .03, .006, .03, VERRE, 0, 10, 2); m.coque([[.985, .012, .012, vx, vz], [1.0, .034, .034, vx, vz], [1.03, .038, .038, vx, vz]], ROSE, 10); m.coque([[1.03, .038, .038, vx, vz], [1.075, .031, .031, vx, vz]], VERRE, 10);
+    const a = place(i, sens), [x, , z] = polaire(.86, a, 0); m.dome(x, .9, z, .115, .014, .115, teinte('#fbfaf6'), 0, 18, 2); m.dome(x, .912, z, .08, .005, .08, teinte('#efece4'), 0, 16, 2); ASSIETTE(x, z, polaire(.86, a + sens * .06, .918));
+    const [vx, , vz] = polaire(.76, a + .17 * sens, 0);
+    if (menu.tasse) { m.coque([[.9, .03, .03, vx, vz], [.985, .034, .034, vx, vz]], BOISSON, 10); m.dome(vx, .984, vz, .034, .002, .034, BOISSON, 0, 10, 2); const [tx, , tz] = polaire(.7, a - .16 * sens, 0); m.coque([[.9, .028, .028, tx, tz], [.97, .037, .037, tx, tz]], teinte(i % 2 ? '#e8743b' : '#7fc4ac'), 10); m.dome(tx, .962, tz, .035, .002, .035, teinte('#4a2c1b'), 0, 10, 2); }
+    else { m.tige([vx, .9, vz], [vx, .985, vz], .005, .005, VERRE, 5); m.dome(vx, .9, vz, .03, .006, .03, VERRE, 0, 10, 2); m.coque([[.985, .012, .012, vx, vz], [1.0, .034, .034, vx, vz], [1.03, .038, .038, vx, vz]], BOISSON, 10); m.coque([[1.03, .038, .038, vx, vz], [1.075, .031, .031, vx, vz]], VERRE, 10); }
   }
-  for (const [a, coul] of [[.75, '#8a6a45'], [3.5, '#f0e6d2']]) { const [x, , z] = polaire(.6, a * sens, 0); m.coque([[.9, .06, .06, x, z], [.93, .11, .11, x, z], [.975, .135, .135, x, z]], teinte(coul), 16); for (let k = 0; k < 46; k++) { const b = al() * 6.28, r = Math.sqrt(al()) * .11; m.boule(x + Math.cos(b) * r, .965 + (.11 - r) * .35, z + Math.sin(b) * r, .024, .014, .02, fonce(V[al() * 5 | 0], .8 + al() * .4), 6, 4); } }
-  { const [x, , z] = polaire(.62, 2.1 * sens, 0); m.boite(x, .9, z, .34, .06, .2, teinte('#a9763e')); for (let k = 0; k < 4; k++) m.boule(x - .1 + k * .066, .97, z + (al() - .5) * .04, .032, .03, .1, fonce(BAGUETTE, .9 + al() * .2)); }
-  { const [x, , z] = polaire(.62, 5.1 * sens, 0); m.coque([[.9, .045, .045, x, z], [1.06, .045, .045, x, z], [1.13, .016, .016, x, z], [1.2, .016, .016, x, z]], teinte('#e8a38f'), 12); }
-  // brochettes, saucisses et merguez sur la grille
-  const VIANDE = ['#a14b2a', '#8b3f24', '#c8412f', '#e2a53a', '#6f8f35', '#b86a3a'].map(teinte);
-  for (let i = 0; i < 9; i++) {
+
+  // au milieu de la table, à partager
+  if (menu.id === 'petit-dej') {
+    for (const a of [.8, 3.4]) { const [x, y, z] = planche(a); for (let k = 0; k < 5; k++) croissant(x - .12 + k * .06, y + (k % 2) * .02, z + (k % 2 - .5) * .07, al() * 6.28); }
+    { const [x, y, z] = planche(2.1); for (let k = 0; k < 6; k++) m.boite(x - .11 + (k % 3) * .1, y, z - .045 + (k > 2) * .09, .075, .035, .055, fonce(teinte('#b9742f'), .92 + al() * .16)); }
+    bouteille(4.5, '#f2a53a'); bouteille(4.75, '#c8412f'); { const [x, z] = autour(.6, 5.5); m.coque([[.9, .06, .06, x, z], [1.12, .06, .06, x, z], [1.15, .035, .035, x, z]], fonce(INOX, .8), 14); m.dome(x, 1.15, z, .04, .03, .04, NOIR, 0, 12, 3); }
+  } else if (menu.id === 'apero') {
+    for (const a of [.8, 3.4]) { const [x, y, z] = planche(a, .4); for (let k = 0; k < 12; k++) m.dome(x - .16 + (k % 6) * .034, y + (k % 3) * .004, z - .055 + (k > 5) * .05, .032, .006, .032, fonce(teinte(k > 5 ? '#d98a7a' : '#a8382f'), .9 + al() * .2), 0, 10, 2); m.dome(x + .1, y, z + .03, .06, .035, .06, teinte('#f6ecd2'), 0, 16, 3); m.boite(x + .1, y, z - .06, .1, .04, .05, FROMAGE); m.boite(x - .08, y, z + .065, .12, .035, .035, teinte('#e8a83c')); for (let k = 0; k < 9; k++) m.boule(x + .16 + (al() - .5) * .04, y + .012 + al() * .02, z + (al() - .5) * .07, .012, .012, .012, teinte('#6d3b57'), 6, 5); }
+    pain(2.1); pain(4.7); bol(1.45, '#f0e6d2', '#3f3a2a', .55); bol(2.75, '#f0e6d2', '#7f8a3a', .55); bol(4.05, '#f0e6d2', '#b8402c', .55); bouteille(5.5, '#e8a38f');
+  } else if (menu.id === 'burger') {
+    { const [x, y, z] = planche(.75, .38); for (let k = 0; k < 6; k++) { const q = [x - .12 + (k % 3) * .12, z - .05 + (k > 2) * .1]; m.dome(q[0], y, q[1], .052, .045, .052, PAIN, 0, 14, 4); } }
+    { const [x, y, z] = planche(3.5, .38); for (let k = 0; k < 5; k++) { m.dome(x - .14 + k * .03, y + k * .003, z - .05, .035, .008, .035, teinte('#cf3f2c'), 0, 12, 2); m.boite(x - .14 + k * .035, y + k * .004, z + .05, .06, .006, .06, FROMAGE); } for (let k = 0; k < 14; k++) m.boule(x + .1 + (al() - .5) * .12, y + .02 + al() * .02, z + (al() - .5) * .14, .035, .012, .03, V[al() * 2 | 0], 6, 4); }
+    bol(2.1, '#8a6a45', [teinte('#e9b949'), teinte('#f0c75c')]); bol(4.3, '#f0e6d2', '#c8301f', .5); bol(4.7, '#f0e6d2', '#e3b12e', .5); bouteille(5.4, '#e8a38f');
+  } else if (menu.id === 'pizza') {
+    { const [x, y, z] = planche(.75, .4); pizza(x - .1, y, z, .085); pizza(x + .1, y, z, .085); } { const [x, y, z] = planche(3.5, .4); for (let k = 0; k < 6; k++) m.boule(x - .12 + (k % 3) * .07, y + .024, z - .035 + (k > 2) * .07, .032, .024, .032, teinte('#f3e3c4'), 10, 6); m.dome(x + .13, y, z, .06, .03, .06, teinte('#fbf6ea'), 0, 12, 3); }
+    bol(2.1, '#f0e6d2', V); bol(4.3, '#f0e6d2', '#c8301f', .6); bol(4.8, '#8a6a45', [teinte('#fbeecb'), teinte('#f3e0b0')], .7); bouteille(5.5, '#e8a38f');
+  } else {
+    bol(.75, '#8a6a45', V); bol(3.5, '#f0e6d2', menu.id === 'viande' ? [teinte('#ecd9a0'), teinte('#e4cb86'), V[2], V[0]] : V); pain(2.1); bouteille(5.1, '#e8a38f');
+    if (menu.id === 'viande') { bol(4.2, '#fbfaf6', '#c8301f', .45); bol(4.5, '#fbfaf6', '#e3b12e', .45); bol(2.75, '#fbfaf6', '#f1e6c4', .45); }
+  }
+
+  // sur le grill
+  if (!menu.feu) { m.dome(0, .955, 0, .44, .25, .44, fonce(INOX, .62), 0, 32, 8); m.revolution([[.45, .95], [.455, .965], [.44, .985]], fonce(INOX, .9)); m.tige([.2, 1.16, -.07], [.2, 1.16, .07], .014, .014, NOIR, 8); }      // couvercle fermé
+  else if (menu.id === 'burger') for (let k = 0; k < 9; k++) { const [x, z] = k < 3 ? autour(.16, k * 2.09 + .5) : autour(.31, k * 1.047); m.dome(x, .962, z, .055, .024, .055, fonce(STEAK, .85 + al() * .3), 0, 14, 3); if (k % 2) m.dome(x, .984, z, .05, .008, .05, FROMAGE, 0, 5, 2); }
+  else if (menu.id === 'pizza') { m.dome(0, .955, 0, .37, .02, .37, teinte('#cbb89a'), 0, 32, 2); for (let k = 0; k < 3; k++) pizza(...(([x, z]) => [x, .97, z])(autour(.215, k * 2.09 + .4)), .115); }
+  else for (let i = 0; i < 9; i++) {
     const x = -.3 + i * .075, l = Math.sqrt(.36 ** 2 - x * x) * .82; if (Math.abs(x) < .09) continue;
-    if (i % 3 === 2) for (const s of [-1, 1]) m.boule(x, .982, s * l * .5, .021, .021, l * .4, teinte(i > 4 ? '#9b3a22' : '#b9713c'), 10, 8);
-    else { m.tige([x, .982, -l - .08], [x, .982, l + .08], .004, .004, BAGUETTE, 4); for (let z = -l + .03; z < l; z += .047) m.boite(x + (al() - .5) * .006, .966, z, .036, .034, .038, fonce(VIANDE[al() * 6 | 0], .85 + al() * .3)); }
+    if (i % 3 === 2) for (const s of [-1, 1]) m.boule(x, .982, s * l * .5, .021, .021, l * .4, i > 4 ? MERGUEZ : SAUCISSE, 10, 8);
+    else brochette(x, .982, 0, l);
   }
   return m.finir();
 }
@@ -102,7 +143,9 @@ export function creerBateau({ monde, GLSL, nom, couleur, sens }) {
     float d=max(0.,dot(n,uSoleil)), l=.60+.44*d+.10*n.y, f=pow(1.-max(0.,dot(n,v)),4.), s=pow(max(0.,dot(n,normalize(v+uSoleil))),70.);
     vec3 c=vC*l+(HORIZON*.55)*f*.55+vec3(1.,.94,.82)*s*.30; c*=mix(.62,1.,smoothstep(-.12,.22,vP.y-uLac)); gl_FragColor=vec4(voile(c,vP),1.); }` });
   const enfant = (g, m, ordre = 0) => { const o = new Mesh(g, m); o.frustumCulled = false; o.renderOrder = ordre; vide.add(o); return o; };
-  enfant(coque(couleur, sens), verni); const table = enfant(couvert(sens), verni);
+  enfant(coque(couleur, sens), verni); const table = new Mesh(new PlaneGeometry(.001, .001), monde.matObjet), dresses = {}; table.frustumCulled = false; vide.add(table);
+  /** Dresse la table avec ce menu (chaque repas n'est modelé qu'une fois, quand on le demande). */
+  const servir = menu => { if (!dresses[menu.id]) { const o = dresses[menu.id] = new Mesh(couvert(sens, menu), verni); o.frustumCulled = false; table.add(o); } for (const [id, o] of Object.entries(dresses)) o.visible = id === menu.id; };
   const { t, plaques } = plaqueNom(nom, sens), matNom = mat({ transparent: true, depthWrite: false, uniforms: { uNom: { value: t } }, vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }', fragmentShader: `${GLSL} uniform sampler2D uNom; varying vec2 vU; varying vec3 vP; void main(){ float a=texture2D(uNom,vU).a; if(a<.02) discard; gl_FragColor=vec4(voile(vec3(1.,.97,.92),vP),a); }` });
   for (const f of plaques) enfant(f, matNom, 2);
   const uFeu = { value: 0 }, bouffees = enfant(fumee(), mat({
@@ -111,5 +154,5 @@ export function creerBateau({ monde, GLSL, nom, couleur, sens }) {
       c+=vec3(-.55,0.,.35)*pow(v,1.4)*2.6+vec3(sin(v*6.+k)*.09,v*1.35,cos(v*5.+k)*.09); vec4 p=viewMatrix*vec4(c,1.); p.xy+=position.xy*(.16+v*.95); vU=uv; vV=v; vP=c; gl_Position=projectionMatrix*p; }`,
     fragmentShader: `${GLSL} uniform float uFeu; varying vec2 vU; varying float vV; varying vec3 vP; void main(){ if(uMiroir>.5) discard; float d=length(vU-.5)*2., n=fbm(vU*3.+vV*2.); float a=smoothstep(1.,.1,d+n*.5-.2)*smoothstep(0.,.12,vV)*pow(1.-vV,1.5)*.30*uFeu; if(a<.004) discard; gl_FragColor=vec4(mix(vec3(.93),vec3(1.,.86,.74),uSoir),a); }`,
   }), 5);
-  return { objet: vide, table, bouffees, uFeu, sens, nom };
+  return { objet: vide, table, servir, bouffees, uFeu, sens, nom };
 }
