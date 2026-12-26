@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
-  <link rel="stylesheet" href="css/balade-3d.css?v=20261226d">
+  <link rel="stylesheet" href="css/balade-3d.css?v=20261226e">
 </head>
 <body data-etat="debut">
   <canvas id="scene" aria-label="Balade en 3D sur le lac de Podensac, en bateau barbecue"></canvas>
@@ -39,6 +39,8 @@
       <button type="button" id="b-vert" aria-pressed="false"><i style="background:#7fc4ac"></i><span>Le Pic Vert</span></button>
     </div>
   </header>
+
+  <a class="etiquette" id="l-boutique" href="carte-cadeau.html" hidden>🎁 Cartes cadeaux</a>
 
   <main>
     <section class="accroche" aria-label="Présentation">
@@ -57,8 +59,10 @@
         <h2 id="titre"></h2>
         <p id="texte"></p>
       </div>
+      <a class="action plein offrir" href="carte-cadeau.html">Offrir une carte cadeau</a>
       <div class="fin">
         <a class="action plein" id="l-reserver" href="./#reservation">Pré-réserver ma sortie</a>
+        <a class="action" href="carte-cadeau.html">Offrir une carte cadeau</a>
         <button type="button" class="action" id="b-revoir">Revoir la balade</button>
       </div>
     </section>
@@ -75,7 +79,7 @@
   <div id="attente"><img src="images/logo-icone.png" alt="" width="96" height="96"><p>On prépare les bateaux…</p></div>
   <noscript><p class="secours">Cette balade a besoin de JavaScript. <a href="./#bateaux">Voir les bateaux en images</a></p></noscript>
 
-  <script type="module" src="js/balade-3d/balade.js?v=20261226d"></script>
+  <script type="module" src="js/balade-3d/balade.js?v=20261226e"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>
 </html>

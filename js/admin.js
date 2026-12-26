@@ -38,6 +38,7 @@
 
   const auth = firebase.auth();
   let reservations = [];
+  let cartes = [];      // demandes de cartes cadeaux : même collection, mais ni date ni bateau
   let lundi = debutSemaine(new Date());
   let moisAffiche = new Date();
   let mode = (() => { try { return localStorage.getItem('vuePlanning') || 'mois'; } catch (_) { return 'mois'; } })();
@@ -109,14 +110,16 @@
     if (arretEcoute) { arretEcoute(); arretEcoute = null; }
     if (arretOccupation) { arretOccupation(); arretOccupation = null; }
     ecouterPartenaires(user);
-    if (!user) { reservations = []; occupation = null; return; }
+    if (!user) { reservations = []; cartes = []; occupation = null; return; }
     arretOccupation = db.collection('occupation').onSnapshot(snap => {
       occupation = new Map(snap.docs.map(d => [d.id, d.data()]));
       el('alerte-regles').hidden = true;
       synchroniserOccupation();
     }, err => { console.warn('[Occupation]', err.message); el('alerte-regles').hidden = false; });
     arretEcoute = db.collection('reservations').onSnapshot(snap => {
-      reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const tout = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      reservations = tout.filter(r => !r.carteCadeau);
+      cartes = tout.filter(r => r.carteCadeau);
       chargees = true;
       rendre();
       synchroniserOccupation();
@@ -132,11 +135,77 @@
   });
   function montrer(vue) {
     document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('actif', b.dataset.vue === vue));
-    ['planning', 'liste', 'stats', 'visites', 'partenaires'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
+    ['planning', 'liste', 'cartes', 'stats', 'visites', 'partenaires'].forEach(v => { el('vue-' + v).hidden = v !== vue; });
     if (vue === 'visites') VisitesBF.charger();
   }
 
-  function rendre() { rendrePlanning(); rendreListe(); rendreStats(); rendrePartenaires(); }
+  function rendre() { rendrePlanning(); rendreListe(); rendreStats(); rendrePartenaires(); rendreCartes(); }
+
+  // ── Cartes cadeaux ──
+  const STATUTS_CARTE = { pending: 'À traiter', confirmed: 'Payée', cancelled: 'Annulée' };
+  const cartesOuvertes = new Set();
+  function messageCarte(c) {
+    const signature = ['', 'Pauline Vandaele', 'Les Barbecues Flottants · Lac de Podensac · 06 98 09 48 89'];
+    if (c.status === 'confirmed') return [`Bonjour ${c.prenom || ''},`, '', `Merci, votre paiement est bien reçu. Voici la carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''} :`, `Code : ${c.code || ''}`, ...(c.mot ? ['', `« ${c.mot} »${c.de ? ' ' + c.de : ''}`] : []), '', 'Pour l\'utiliser, il suffit de choisir une date sur https://lesbarbecuesflottants.fr/#reservation et d\'indiquer ce code dans « Demandes particulières ».', ...signature].join('\n');
+    return [`Bonjour ${c.prenom || ''},`, '', `Merci pour votre demande de carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''}.`, '', 'Voici votre lien de paiement sécurisé :', c.lienPaiement || '[lien SumUp à coller]', '', 'Conditions de la carte : [durée de validité à préciser].', 'Dès réception du paiement, nous vous envoyons la carte et son code par email.', ...signature].join('\n');
+  }
+  function codeCarte() {      // sans 0, O, 1, I ni L, pour éviter les confusions
+    const lettres = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let code;
+    do code = 'CADEAU-' + Array.from(crypto.getRandomValues(new Uint32Array(6)), n => lettres[n % lettres.length]).join(''); while (cartes.some(c => c.code === code));
+    return code;
+  }
+  function liensCarte(c, texte) {
+    const sujet = c.status === 'confirmed' ? 'Votre carte cadeau Les Barbecues Flottants' : 'Votre demande de carte cadeau, Les Barbecues Flottants';
+    return { mail: `mailto:${encodeURIComponent(c.email || '')}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`, sms: `sms:${String(c.tel || '').replace(/[^0-9+]/g, '')}?&body=${encodeURIComponent(texte)}` };
+  }
+  function rendreCartes() {
+    const aTraiter = cartes.filter(c => (c.status || 'pending') === 'pending').length;
+    el('attente-cartes').hidden = !aTraiter;
+    el('attente-cartes').textContent = `🎁 ${aTraiter} demande${aTraiter > 1 ? 's' : ''} de carte cadeau à traiter. Voir →`;
+    const quand = c => c.createdAt && c.createdAt.toDate ? c.createdAt.toDate() : null;
+    el('c-liste').innerHTML = [...cartes].sort((a, b) => (quand(b) || 0) - (quand(a) || 0)).map(c => {
+      const statut = c.status || 'pending', texte = messageCarte(c), liens = liensCarte(c, texte), d = quand(c);
+      const infos = [`Demandée par ${nomClient(c)}`, c.tel, c.email, c.occasion && `Occasion : ${c.occasion}`, c.avant && `À recevoir avant le ${deIso(c.avant).toLocaleDateString('fr-FR')}`, c.mot && `Mot sur la carte : « ${c.mot} »`, c.de && `De la part de : ${c.de}`, c.message && `Précisions : ${c.message}`].filter(Boolean).join('\n');
+      return `<details class="carte-cadeau" data-carte="${esc(c.id)}"${cartesOuvertes.has(c.id) ? ' open' : ''}>
+        <summary><strong>${esc(euro(Number(c.montant) || 0))}</strong><span>Pour ${esc(c.pour || '?')}<small>${esc(nomClient(c))}${d ? ' · ' + d.toLocaleDateString('fr-FR') : ''}</small></span><span class="badge badge--${esc(statut)}">${esc(STATUTS_CARTE[statut] || '')}</span></summary>
+        <div class="infos">${esc(infos)}</div>
+        ${c.code ? `<p>Code : <code>${esc(c.code)}</code></p>` : ''}
+        ${statut === 'cancelled' ? '' : `<div class="paiement">
+          ${statut === 'pending' ? `<label>Lien de paiement SumUp<input type="url" data-lien value="${esc(c.lienPaiement || '')}" placeholder="Collez ici le lien créé dans l'appli SumUp"></label>` : ''}
+          <label>Message à envoyer (modifiable)<textarea rows="9" data-texte>${esc(texte)}</textarea></label>
+          <div class="paiement__actions"><button type="button" class="b" data-copier>📋 Copier le message</button><a class="b" data-mail href="${esc(liens.mail)}" target="_blank" rel="noopener">✉️ Email</a><a class="b" data-sms href="${esc(liens.sms)}">💬 SMS</a></div>
+        </div>`}
+        <div class="choix" style="margin-top:12px;">${Object.entries(STATUTS_CARTE).map(([v, n]) => `<button type="button" data-statut="${v}" class="${v === statut ? 'actif' : ''}">${n}</button>`).join('')}</div>
+        <button type="button" class="b b--danger" data-supprimer style="margin-top:12px;">🗑 Supprimer</button>
+      </details>`;
+    }).join('') || '<div class="vide">Aucune demande de carte cadeau pour l\'instant.</div>';
+  }
+  el('attente-cartes').addEventListener('click', () => montrer('cartes'));
+  el('c-liste').addEventListener('toggle', e => { const id = e.target.dataset.carte; if (id) e.target.open ? cartesOuvertes.add(id) : cartesOuvertes.delete(id); }, true);
+  const carteDe = e => { const zone = e.target.closest('[data-carte]'); return zone ? { zone, c: cartes.find(x => x.id === zone.dataset.carte) } : {}; };
+  el('c-liste').addEventListener('input', e => {
+    const { zone, c } = carteDe(e); if (!c) return;
+    const texte = zone.querySelector('[data-texte]');
+    if (e.target.matches('[data-lien]')) texte.value = messageCarte({ ...c, lienPaiement: e.target.value.trim() });
+    const liens = liensCarte(c, texte.value); zone.querySelector('[data-mail]').href = liens.mail; zone.querySelector('[data-sms]').href = liens.sms;
+  });
+  el('c-liste').addEventListener('change', async e => {
+    const { c } = carteDe(e); if (!c || !e.target.matches('[data-lien]')) return;
+    try { await db.collection('reservations').doc(c.id).update({ lienPaiement: e.target.value.trim() }); toast('Lien enregistré'); } catch (err) { toast('Enregistrement impossible : ' + err.message); }
+  });
+  el('c-liste').addEventListener('click', async e => {
+    const { zone, c } = carteDe(e); if (!c) return;
+    const b = e.target.closest('button'); if (!b) return;
+    try {
+      if (b.matches('[data-copier]')) copierTexte(zone.querySelector('[data-texte]').value);
+      else if (b.dataset.statut && b.dataset.statut !== (c.status || 'pending')) {
+        const maj = { status: b.dataset.statut };
+        if (maj.status === 'confirmed' && !c.code) maj.code = codeCarte();
+        await db.collection('reservations').doc(c.id).update(maj); toast(`Carte : ${STATUTS_CARTE[maj.status]}`);
+      } else if (b.matches('[data-supprimer]') && confirm(`Supprimer définitivement la carte cadeau de ${euro(Number(c.montant) || 0)} demandée par ${nomClient(c)} ?`)) { await db.collection('reservations').doc(c.id).delete(); toast('Demande supprimée'); }
+    } catch (err) { toast('Modification impossible : ' + err.message); }
+  });
 
   // ── Partenaires ──
   let partenaires = [];
