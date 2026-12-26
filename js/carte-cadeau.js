@@ -50,7 +50,7 @@
       form.reset();
       apercu();
       if (window.bfTrack) bfTrack('carte_cadeau_envoyee');
-      message(`Demande bien reçue, ${prenom} ! Nous vous envoyons le lien de paiement et les conditions par email ou par téléphone.`, 'ok');
+      message(`Demande bien reçue, ${prenom} ! Nous vous envoyons le lien de paiement par email ou par téléphone.`, 'ok');
     } catch (err) {
       console.error('[Carte cadeau]', err);
       message('L\'envoi n\'a pas abouti. Réessayez dans un instant, ou appelez-nous au 06 98 09 48 89.', 'erreur');

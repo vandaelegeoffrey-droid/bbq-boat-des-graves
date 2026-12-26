@@ -146,8 +146,8 @@
   const cartesOuvertes = new Set();
   function messageCarte(c) {
     const signature = ['', 'Pauline Vandaele', 'Les Barbecues Flottants · Lac de Podensac · 06 98 09 48 89'];
-    if (c.status === 'confirmed') return [`Bonjour ${c.prenom || ''},`, '', `Merci, votre paiement est bien reçu. Voici la carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''} :`, `Code : ${c.code || ''}`, ...(c.mot ? ['', `« ${c.mot} »${c.de ? ' ' + c.de : ''}`] : []), '', 'Pour l\'utiliser, il suffit de choisir une date sur https://lesbarbecuesflottants.fr/#reservation et d\'indiquer ce code dans « Demandes particulières ».', ...signature].join('\n');
-    return [`Bonjour ${c.prenom || ''},`, '', `Merci pour votre demande de carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''}.`, '', 'Voici votre lien de paiement sécurisé :', c.lienPaiement || '[lien SumUp à coller]', '', 'Conditions de la carte : [durée de validité à préciser].', 'Dès réception du paiement, nous vous envoyons la carte et son code par email.', ...signature].join('\n');
+    if (c.status === 'confirmed') return [`Bonjour ${c.prenom || ''},`, '', `Merci, votre paiement est bien reçu. Voici la carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''} :`, `Code : ${c.code || ''}`, `Valable ${c.valableJusquau ? `jusqu'au ${deIso(c.valableJusquau).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : '1 an'}`, ...(c.mot ? ['', `« ${c.mot} »${c.de ? ' ' + c.de : ''}`] : []), '', 'Pour l\'utiliser, il suffit de choisir une date sur https://lesbarbecuesflottants.fr/#reservation et d\'indiquer ce code dans « Demandes particulières ».', ...signature].join('\n');
+    return [`Bonjour ${c.prenom || ''},`, '', `Merci pour votre demande de carte cadeau de ${euro(Number(c.montant) || 0)}${c.pour ? ` pour ${c.pour}` : ''}.`, '', 'Voici votre lien de paiement sécurisé :', c.lienPaiement || '[lien SumUp à coller]', '', 'La carte est valable 1 an à partir de la date de paiement.', 'Dès réception du paiement, nous vous envoyons la carte et son code par email.', ...signature].join('\n');
   }
   function codeCarte() {      // sans 0, O, 1, I ni L, pour éviter les confusions
     const lettres = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -170,7 +170,7 @@
       return `<details class="carte-cadeau" data-carte="${esc(c.id)}"${cartesOuvertes.has(c.id) ? ' open' : ''}>
         <summary><strong>${esc(euro(Number(c.montant) || 0))}</strong><span>Pour ${esc(c.pour || '?')}<small>${esc(nomClient(c))}${d ? ' · ' + d.toLocaleDateString('fr-FR') : ''}</small></span><span class="badge badge--${esc(statut)}">${esc(STATUTS_CARTE[statut] || '')}</span></summary>
         <div class="infos">${esc(infos)}</div>
-        ${c.code ? `<p>Code : <code>${esc(c.code)}</code></p>` : ''}
+        ${c.code ? `<p>Code : <code>${esc(c.code)}</code>${c.valableJusquau ? ` · valable jusqu'au ${deIso(c.valableJusquau).toLocaleDateString('fr-FR')}${c.valableJusquau < iso(new Date()) ? ' (expirée)' : ''}` : ''}</p>` : ''}
         ${statut === 'cancelled' ? '' : `<div class="paiement">
           ${statut === 'pending' ? `<label>Lien de paiement SumUp<input type="url" data-lien value="${esc(c.lienPaiement || '')}" placeholder="Collez ici le lien créé dans l'appli SumUp"></label>` : ''}
           <label>Message à envoyer (modifiable)<textarea rows="9" data-texte>${esc(texte)}</textarea></label>
@@ -202,6 +202,7 @@
       else if (b.dataset.statut && b.dataset.statut !== (c.status || 'pending')) {
         const maj = { status: b.dataset.statut };
         if (maj.status === 'confirmed' && !c.code) maj.code = codeCarte();
+        if (maj.status === 'confirmed' && !c.valableJusquau) { const fin = new Date(); fin.setFullYear(fin.getFullYear() + 1); maj.valableJusquau = iso(fin); }      // valable 1 an à partir du paiement
         await db.collection('reservations').doc(c.id).update(maj); toast(`Carte : ${STATUTS_CARTE[maj.status]}`);
       } else if (b.matches('[data-supprimer]') && confirm(`Supprimer définitivement la carte cadeau de ${euro(Number(c.montant) || 0)} demandée par ${nomClient(c)} ?`)) { await db.collection('reservations').doc(c.id).delete(); toast('Demande supprimée'); }
     } catch (err) { toast('Modification impossible : ' + err.message); }
