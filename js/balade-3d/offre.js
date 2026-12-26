@@ -16,13 +16,16 @@ export const FORMULES = [
 
 // feu : on cuisine sur le grill (sinon il reste fermé) ; tasse : boissons du matin ; option : case cochée dans le formulaire
 // creneaux : les seuls créneaux où ce repas est proposé (tous si absent)
+// Petit déjeuner et apéro sont trop courts pour cuisiner (même règle : data-creneaux dans index.html)
+export const CUISSON = ['midi', 'soiree', 'journee'];
 export const MENUS = [
-  { id: 'grillades', nom: 'Vos grillades', icone: '🍢', feu: true, titre: 'Vos grillades, au milieu du lac', texte: 'Le barbecue est au centre de la table : on cuisine, on trinque, on discute, tout en avançant.' },
-  { id: 'viande', nom: 'Plateau viande', icone: '🥩', feu: true, option: 'bopt-viande', titre: 'Le plateau viande, prêt à griller', texte: 'Saucisse, merguez et brochette pour chacun, un accompagnement froid, les sauces et le pain. Vous n\'avez plus qu\'à griller.' },
-  { id: 'apero', nom: 'Plateau apéro', icone: '🧀', option: 'bopt-apero', titre: 'Le plateau apéro, à partager', texte: 'Fromages, charcuterie, tapenades et pain, posés au milieu de la table. Il ne reste qu\'à trinquer.' },
-  { id: 'petit-dej', nom: 'Petit déjeuner', icone: '🥐', tasse: true, option: 'bopt-petit-dej', titre: 'Le petit déjeuner sur l\'eau', texte: 'Viennoiseries, jus de fruits, café ou thé : le lac se réveille autour de vous.' },
-  { id: 'burger', creneaux: ['midi', 'soiree'], nom: 'Menu hamburger', icone: '🍔', feu: true, titre: 'Vos hamburgers, à composer à bord', texte: 'Les steaks grillent au centre de la table, chacun garnit son hamburger comme il l\'aime.' },
-  { id: 'pizza', creneaux: ['midi', 'soiree'], nom: 'Menu pizza', icone: '🍕', feu: true, titre: 'Vos pizzas, cuites sur l\'eau', texte: 'Chacun garnit sa petite pizza, puis elle cuit sur la pierre, au centre de la table.' },
+  { id: 'grillades', creneaux: CUISSON, nom: 'Vos grillades', icone: '🍢', feu: true, titre: 'Vos grillades, au milieu du lac', texte: 'Le barbecue est au centre de la table : on cuisine, on trinque, on discute, tout en avançant.' },
+  { id: 'viande', creneaux: CUISSON, nom: 'Plateau viande', icone: '🥩', feu: true, option: 'bopt-viande', titre: 'Le plateau viande, prêt à griller', texte: 'Saucisse, merguez et brochette pour chacun, un accompagnement froid, les sauces et le pain. Vous n\'avez plus qu\'à griller.' },
+  { id: 'apero', creneaux: ['apres-midi', ...CUISSON], nom: 'Plateau apéro', icone: '🧀', option: 'bopt-apero', titre: 'Le plateau apéro, à partager', texte: 'Fromages, charcuterie, tapenades et pain, posés au milieu de la table. Il ne reste qu\'à trinquer.' },
+  { id: 'petit-dej', creneaux: ['petit-dej', 'journee'], nom: 'Petit déjeuner', icone: '🥐', tasse: true, option: 'bopt-petit-dej', titre: 'Le petit déjeuner sur l\'eau', texte: 'Viennoiseries, jus de fruits, café ou thé : le lac se réveille autour de vous.' },
+  { id: 'burger', option: 'bopt-burger', creneaux: CUISSON, nom: 'Menu hamburger', icone: '🍔', feu: true, titre: 'Vos hamburgers, à composer à bord', texte: 'Les steaks grillent au centre de la table, chacun garnit son hamburger comme il l\'aime.' },
+  { id: 'pizza', option: 'bopt-pizza', creneaux: CUISSON, nom: 'Menu pizza', icone: '🍕', feu: true, titre: 'Vos pizzas, cuites sur l\'eau', texte: 'Chacun garnit sa petite pizza, puis elle cuit sur la pierre, au centre de la table.' },
+  { id: 'brunch', option: 'bopt-brunch', creneaux: ['midi'], nom: 'Brunch', icone: '🍳', feu: true, tasse: true, titre: 'Un brunch au milieu du lac', texte: 'Œufs, bacon et pain perdu cuisent au centre de la table. Autour : pancakes, avocat, gâteaux et boissons chaudes.' },
 ];
 export const propose = (menu, formule) => !menu.creneaux || menu.creneaux.includes(formule.id);
 
