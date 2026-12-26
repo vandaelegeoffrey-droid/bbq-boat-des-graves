@@ -22,9 +22,19 @@ h1, h2, p { margin:0; }
 .action.plein { border-color:var(--terre); background:var(--terre); color:#fff; }
 .action.plein:hover { background:#983f14; border-color:#983f14; }
 
-.accroche { position:fixed; z-index:3; left:max(24px,5vw); bottom:calc(108px + var(--bas)); width:min(470px,calc(100vw - 32px)); padding:26px 28px 28px; border-radius:24px; background:var(--carte); }
-.accroche h1 { font:700 clamp(1.65rem,3.2vw,2.35rem)/1.12 var(--titre); text-wrap:balance; }
+.accroche { position:fixed; z-index:3; left:max(24px,5vw); bottom:calc(108px + var(--bas)); width:min(540px,calc(100vw - 32px)); max-height:calc(100dvh - 128px); overflow-y:auto; padding:24px 28px 26px; border-radius:24px; background:var(--carte); }
+.accroche h1 { font:700 clamp(1.5rem,2.6vw,2.1rem)/1.12 var(--titre); text-wrap:balance; }
 .accroche p { margin:10px 0 18px; color:var(--gris); font-size:1.02rem; }
+.accroche h2 { margin:14px 0 7px; font-size:.95rem; font-weight:800; }
+.accroche .action { position:sticky; bottom:0; margin-top:20px; }
+.accroche p { margin-bottom:0; }
+.pastilles { display:flex; flex-wrap:wrap; gap:7px; }
+.pastilles button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:2px solid rgba(180,80,30,.28); border-radius:999px; background:#fffaf3; font-size:.92rem; }
+.pastilles b { font-weight:700; } .pastilles small { color:var(--gris); font-size:.82rem; }
+.pastilles [aria-pressed="true"] { border-color:var(--terre); background:var(--terre); color:#fff; } .pastilles [aria-pressed="true"] small { color:#ffe9d6; }
+.moment { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+.moment span { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.moment button { min-height:32px; padding:0; border:0; background:none; color:var(--terre); font-size:.85rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 .recit { position:fixed; z-index:3; left:max(24px,5vw); bottom:calc(108px + var(--bas)); width:min(400px,calc(100vw - 32px)); padding:16px 20px 18px; border-radius:18px; background:var(--carte); }
 .recit h2 { font:700 1.35rem/1.2 var(--titre); color:var(--terre); }
 .recit p { margin-top:4px; }
@@ -61,7 +71,9 @@ h1, h2, p { margin:0; }
   .choix button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .choix i { width:22px; height:22px; }
   .accroche { left:12px; right:12px; width:auto; padding:18px 20px 20px; border-radius:20px; }
-  .accroche p { margin:6px 0 14px; font-size:.95rem; }
+  .accroche p { margin:5px 0 0; font-size:.9rem; line-height:1.38; }
+  .accroche h1 { font-size:1.4rem; } .accroche h2 { margin:10px 0 6px; } .accroche .action { margin-top:14px; }
+  .pastilles { gap:6px; } .pastilles button { padding:0 11px; font-size:.87rem; gap:5px; }
   .accroche .action { width:100%; }
   .recit { left:10px; right:10px; bottom:calc(98px + var(--bas)); width:auto; padding:12px 16px 14px; }
   .recit h2 { font-size:1.15rem; }
@@ -75,7 +87,7 @@ h1, h2, p { margin:0; }
 /* téléphone couché : le récit devient une étroite carte à gauche */
 @media (max-height:480px) {
   .recit, .accroche { bottom:calc(84px + var(--bas)); left:10px; width:min(330px,46vw); padding:10px 14px 12px; border-radius:16px; }
-  .accroche h1 { font-size:1.3rem; } .accroche p { margin:4px 0 8px; font-size:.86rem; } .recit h2 { font-size:1.05rem; } .recit p { font-size:.82rem; line-height:1.3; }
+  .accroche h1 { font-size:1.3rem; } .accroche { width:min(620px,80vw); max-height:calc(100dvh - 90px); } .accroche p { display:none; } .accroche h2 { margin:6px 0 4px; font-size:.82rem; } .accroche .action { min-height:44px; margin-top:8px; } .pastilles { gap:4px; } .pastilles button { min-height:36px; padding:0 9px; font-size:.8rem; } .moment { margin:0; } .moment button { font-size:.76rem; min-height:26px; } .recit h2 { font-size:1.05rem; } .recit p { font-size:.82rem; line-height:1.3; }
   .commandes { bottom:calc(22px + var(--bas)); padding:4px; } .note { bottom:calc(4px + var(--bas)); font-size:.66rem; }
 }
 @media (prefers-reduced-motion:reduce) { #attente img { animation:none; } }
