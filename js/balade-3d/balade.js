@@ -70,7 +70,7 @@ async function demarrer() {
   }
   const surBateau = (e, lx, ly, lz) => new Vector3(e.x + cos(e.cap) * lx - sin(e.cap) * lz, e.y + ly, e.z + sin(e.cap) * lx + cos(e.cap) * lz);
 
-  // ── Les convives : 20 personnes, deux files qui se mélangent ─
+  // ── Les convives : 20 personnes, en petits groupes face au lac ─
   const HAUTS = ['#f3efe6', '#e8743b', '#2f5d73', '#f5b841', '#c9563c', '#7fa58f', '#e9c9b5', '#3f4f6b', '#b4501e', '#f1d9a8', '#8fb3c4', '#d98d7a'], BAS = ['#3d4a5c', '#c9b48f', '#5f6b52', '#e6ddcb', '#6b4632', '#8c9bab'], CHEVEUX = ['#3a2a20', '#6b4329', '#c79a56', '#1f1c1b', '#a2502a', '#8a8178', '#4d3526'], PEAUX = ['#f0c6a4', '#e3ad86', '#c98d63', '#f4d2b8', '#8d5a3b', '#dba27a'];
   const COIFFURES = [1, 2, 4, 3, 1, 5, 2, 1, 4, 2, 1, 3, 5, 1, 2, 4, 1, 2, 3, 1], PORTE = { 0: 'glaciere', 1: 'plateau', 3: 'panier', 4: 'bouteille', 6: 'plateau', 7: 'glaciere', 10: 'panier', 13: 'bouteille', 15: 'plateau', 18: 'glaciere' };
   const al = hasard(77), N = 20, VISITEUR = 8, REMPLIR = [4, 5, 3, 6, 2, 7, 1, 8, 0, 9];      // les places du fond d'abord
@@ -78,28 +78,41 @@ async function demarrer() {
   const convives = creerConvives({ monde, GLSL, gens });
   let choix = 0;      // bateau du visiteur : 0 orange, 1 vert
 
-  const w = ACCUEIL.passerelle, HAUT = sol(...enPlat(w.u, w.n)), trajet = [[11.3, -22], [11.3, 3.6], [11.3, 14.5], [12.7, 16.4], [12.7, 21]], longueurs = trajet.map((p, i) => i ? hypot(p[0] - trajet[i - 1][0], p[1] - trajet[i - 1][1]) : 0), BOUT = longueurs.reduce((a, b) => a + b), TETE = 22.5, ECART = .92;
-  /** Point du trajet à pied, à la distance s, décalé de c mètres sur la droite. */
-  function aPied(s, c = 0) {
-    let i = 1; s = borne(s, 0, BOUT); while (i < trajet.length - 1 && s > longueurs[i]) s -= longueurs[i++];
-    const k = min(1, s / longueurs[i]), [a, b] = [trajet[i - 1], trajet[i]], du = (b[0] - a[0]) / longueurs[i], dn = (b[1] - a[1]) / longueurs[i], u = mele(a[0], b[0], k) + dn * c, n = mele(a[1], b[1], k) - du * c, p = en(u, n);
+  const w = ACCUEIL.passerelle, HAUT = sol(...enPlat(w.u, w.n)), ENTREE_RAMPE = [11.3, 1.8], SUITE = [ENTREE_RAMPE, [11.3, 14.5], [12.7, 16.4], [12.7, 21]], ECART = .92, MONTEE = 2.6;
+  // Où chacun attend, par groupes, dans le repère de l'accueil (u = le long de la clôture, n = vers le lac)
+  const GROUPES = [
+    [[12.75, 2.5], [13.6, 2.35], [12.9, 1.35], [14.1, 1.5]],            // contre la barrière, près de la rampe
+    [[9.9, 1.2], [9.0, .75], [9.7, .1], [8.5, -.2]],                    // près du brasero
+    [[10.85, -1.7], [11.8, -1.5], [11.45, -2.6]],                       // entre les tables hautes (le visiteur est le premier)
+    [[6.7, -.9], [7.55, -.6], [6.1, -1.8], [7.4, -1.75]],               // au bord de l'abri
+    [[10.3, -6.1], [11.25, -5.7], [12.2, -6.2], [10.8, -7.1], [11.9, -7.2]],      // sur l'herbe
+  ];
+  const attente = GROUPES.flatMap(g => { const c = [0, 1].map(k => g.reduce((q, p) => q + p[k], 0) / g.length); return g.map(p => ({ p, vers: borne((c[0] - p[0]) * .75, -.6, .6) })); });      // vers : léger quart de tour vers les autres
+  const trajets = attente.map(({ p }, i) => {
+    const pts = [p, ...SUITE], L = pts.map((q, k) => k ? hypot(q[0] - pts[k - 1][0], q[1] - pts[k - 1][1]) : 0), rampe = MARCHE + .85 + (i * ECART - (i < VISITEUR ? 1.5 : 0) + 1.5) / VITESSE;      // l'un après l'autre à l'entrée de la rampe
+    return { pts, L, total: L.reduce((a, b) => a + b), depart: rampe - L[1] / VITESSE };
+  });
+  /** Point du trajet de la personne i, à s mètres de l'endroit où elle attendait, décalé de c mètres sur la droite. */
+  function aPied(i, s, c = 0) {
+    const { pts, L, total } = trajets[i], brut = q => { let k = 1; q = borne(q, 0, total); while (k < pts.length - 1 && q > L[k]) q -= L[k++]; const f = min(1, q / L[k]); return [0, 1].map(j => mele(pts[k - 1][j], pts[k][j], f)); };
+    const e = min(.55, s, total - s) || 0, a = brut(s - max(e, .02)), b = brut(s + max(e, .02)), l = hypot(b[0] - a[0], b[1] - a[1]) || 1, du = (b[0] - a[0]) / l, dn = (b[1] - a[1]) / l, cote = c * pente(0, 2, s), u = (a[0] + b[0]) / 2 + dn * cote, n = (a[1] + b[1]) / 2 - du * cote, p = en(u, n);      // les virages sont arrondis
     p.y = n < w.n - .1 ? sol(p.x, p.z) + .02 : n < w.n + w.longueur ? HAUT + .06 - (HAUT - LAC - .42) * borne((n - w.n) / (w.longueur - 1), 0, 1) : PONTON; return { p, cap: atan2(-dn * cos(ACCUEIL.cap) + du * sin(ACCUEIL.cap), du * cos(ACCUEIL.cap) + dn * sin(ACCUEIL.cap)) };
   }
-  const distance = (i, t) => TETE + (i < VISITEUR ? 1.5 : 0) - i * ECART + max(0, t - MARCHE - i * .06) * VITESSE, arrivee = i => MARCHE + i * .06 + (BOUT - TETE - (i < VISITEUR ? 1.5 : 0) + i * ECART) / VITESSE, MONTEE = 2.6;
+  const distance = (i, t) => max(0, t - trajets[i].depart) * VITESSE, arrivee = i => trajets[i].depart + trajets[i].total / VITESSE;
   const sonBateau = i => (i + VISITEUR + choix) % 2, saPlace = i => REMPLIR[floor(i / 2)], ANGLE = i => place(saPlace(i), bateaux[sonBateau(i)].sens);
 
   function placer(i, t, ambiance, cache) {
     const g = gens[i], b = sonBateau(i), quai = arrivee(i), taille = cache ? 0 : g.taille, ph = ambiance + g.phase, cote = (i % 2 ? .27 : -.27);
     if (t < quai) {
-      const d = distance(i, t), part = pente(0, .8, t - MARCHE - i * .06), serre = mele(1.75, 1, pente(14, 24, d)), { p, cap } = aPied(d, cote * serre), porte = g.porte;
+      const d = distance(i, t), part = pente(-.35, .45, t - trajets[i].depart), { p, cap } = aPied(i, d, cote), face = AVANT + attente[i].vers, porte = g.porte;
       const seul = !porte || porte === OBJET.bouteille, m = part, plateau = porte === OBJET.plateau || porte === OBJET.panier, bal = sin(d * 4.1 + g.phase) * .45 * m;
-      return convives.regler(i, { x: p.x, y: p.y, z: p.z, cap: cap + (1 - part) * (i % 2 ? -1 : 1) * 1.1, phase: d * 4.1 + g.phase, marche: m, taille, objet: porte, tete: sin(ph * .5) * .3 * (1 - part * .5) + (i % 2 ? -.3 : .3) * pente(.3, .9, sin(ph * .37)), penche: .03 * m,
+      return convives.regler(i, { x: p.x, y: p.y, z: p.z, cap: tourne(face, cap, part), phase: d * 4.1 + g.phase, marche: m, taille, objet: porte, tete: sin(ph * .5) * .15 + borne(attente[i].vers * 1.6, -.7, .7) * (1 - part) * pente(-.1, .6, sin(ph * .43)), penche: .03 * m,
         bras: plateau ? [.35, 1.05, .35, 1.05] : porte === OBJET.glaciere ? [-bal, .2, 0, .02] : [-bal, .25, seul ? bal : 0, .25] });
     }
     // monter à bord : du ponton au seuil, puis le long de la table jusqu'à sa place
     const e = bateau(b, t), k = (t - quai) / MONTEE, s = bateaux[b].sens, A = ANGLE(i); let r, a = 0, h = PLANCHER, assis = 0, lacet;
     if (k < 1) {
-      const depart = aPied(BOUT, cote).p, dx = depart.x - e.x, dz = depart.z - e.z, lx = cos(e.cap) * dx + sin(e.cap) * dz, lz = -sin(e.cap) * dx + cos(e.cap) * dz;
+      const depart = aPied(i, trajets[i].total, cote).p, dx = depart.x - e.x, dz = depart.z - e.z, lx = cos(e.cap) * dx + sin(e.cap) * dz, lz = -sin(e.cap) * dx + cos(e.cap) * dz;
       const q = pente(0, .38, k), f = pente(.34, .8, k); assis = pente(.74, 1, k); r = mele(mele(lx, 1.2, q), R_SIEGE, pente(.7, 1, k)); a = A * f; h = mele(PONTON - LAC, mele(.46, PLANCHER, pente(.24, .36, k)), pente(.05, .16, k)); h = mele(h, .13, assis);
       const zz = lz * (1 - q), x = r * cos(a) - zz * sin(a), z = r * sin(a) + zz * cos(a), P = surBateau(e, x, h, z); lacet = f > 0 && k < .8 ? a + s * PI / 2 * Math.sign(A * s) : a + PI; if (k < .34) lacet = PI; lacet = tourne(lacet, A + PI, pente(.7, .92, k));
       return convives.regler(i, { x: P.x, y: P.y, z: P.z, cap: e.cap + lacet, phase: k * 15, marche: (1 - assis) * .8, assis, taille, objet: k < .75 ? g.porte : 0, bras: g.porte ? [.35, .9, .35, .9] : [.1, .3, .1, .3] });
@@ -114,13 +127,13 @@ async function demarrer() {
 
   // ── Les plans de caméra ──────────────────────────────────────
   // Chacun renvoie l'œil et le point regardé ; tour = on tourne autour du sujet, sinon on tourne la tête.
-  const haut = () => cam.aspect < .8, V3 = (x, y, z) => new Vector3(x, y, z), yeux = (t) => { const { p } = aPied(distance(VISITEUR, t), .1); p.y += 1.68; return p; };
+  const haut = () => cam.aspect < .8, V3 = (x, y, z) => new Vector3(x, y, z), yeux = (t) => { const { p } = aPied(VISITEUR, distance(VISITEUR, t), .1); p.y += 1.68; return p; };
   const milieu = t => { const a = bateau(0, t), b = bateau(1, t); return V3((a.x + b.x) / 2, LAC + .9, (a.z + b.z) / 2); };
   const autour = (c, r, angle, y) => V3(c.x + cos(angle) * r, LAC + y, c.z + sin(angle) * r);
   const PLANS = [
     { de: 0, a: 7.5, cam: t => { const k = pente(0, 7.5, t), c = en(11, 14, LAC); const de = haut() ? V3(-720, 470, -330) : V3(-800, 330, -330), vers = haut() ? V3(-130, 0, -60) : V3(-240, 0, -60); return { oeil: de.lerp(V3(c.x - 38, 58, c.z + 66), k), cible: vers.lerp(c, pente(0, 5.5, t)), fov: haut() ? 54 : 44, tour: 1 }; } },
-    { de: 7.5, a: 14.5, lien: 3, cam: t => { const k = pente(8, 14.5, t); return { oeil: en(mele(2.6, 4.6, k), mele(-11, -8.2, k), sol(...enPlat(3, -10)) + mele(2.9, 2.1, k)), cible: en(11, mele(-5, 1.5, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
-    { de: 14.5, a: 25, lien: 1.8, cam: t => { const o = yeux(t), s = distance(VISITEUR, t), d = aPied(s + 5.5).p, b = en(12.7, 22, LAC + .6), k = pente(17, 21, t); return { oeil: o, cible: V3(mele(d.x, b.x, k), mele(d.y + 1.15, b.y, k), mele(d.z, b.z, k)), fov: haut() ? 68 : 60, marche: 1 }; } },
+    { de: 7.5, a: 14.5, lien: 3, cam: t => { const k = pente(8, 14.5, t); return { oeil: en(mele(6.2, 7.6, k), mele(-14.5, -11.5, k), sol(...enPlat(7, -12)) + mele(5, 3.9, k)), cible: en(10.3, mele(-1.5, 2, k), sol(...enPlat(11, -3)) + 1), fov: haut() ? 62 : 50 }; } },
+    { de: 14.5, a: 25, lien: 1.8, cam: t => { const o = yeux(t), s = distance(VISITEUR, t), d = aPied(VISITEUR, max(4.5, s) + 5.5).p, b = en(12.7, 22, LAC + .6), k = pente(17, 21, t); return { oeil: o, cible: V3(mele(d.x, b.x, k), mele(d.y + 1.15, b.y, k), mele(d.z, b.z, k)), fov: haut() ? 68 : 60, marche: 1 }; } },
     { de: 25, a: 32, lien: 1.6, cam: t => { const o = en(mele(12.6, 14.7, pente(25, 27.5, t)), mele(14.6, 15.3, pente(25, 28, t)), PONTON + 1.95), k = haut() ? pente(26.5, 30.5, t) : .5, q = en(mele(15.8, 9.8, k), 21, LAC + .75); return { oeil: o, cible: q, fov: haut() ? 72 : 74 }; } },
     { de: 32, a: LARGE, cam: t => { const f = haut() ? 1.75 : 1, s = pente(DEPART - 2, LARGE, t), m = milieu(t); return { oeil: autour(m, mele(12.5, 15, s) * f, AVANT - .3 + .35 * pente(32, 40, t) + 2.2 * s, mele(4.6, 4.2, s) * f), cible: V3(m.x, LAC + 1, m.z), fov: 50, tour: 1 }; } },
     { de: LARGE, a: 69, cam: t => { const e = bateau(choix, t), s = bateaux[choix].sens, k = pente(LARGE, 69, t), A = place(REMPLIR[floor(VISITEUR / 2)], s) + s * mele(.16, -.12, k), o = surBateau(e, 1.72 * cos(A), mele(1.62, 1.72, k), 1.72 * sin(A)), v = surBateau(e, -.75 * cos(A), mele(.92, 1.0, k), -.75 * sin(A)); return { oeil: o, cible: v, fov: haut() ? 80 : 68 }; } },
