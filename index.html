@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261226g">
+  <link rel="stylesheet" href="css/style.css?v=20261229a">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
   <script type="application/ld+json">
@@ -153,7 +153,7 @@
     {
      "@type": "Offer",
      "name": "Formule Petit déjeuner",
-     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 1 h 30, de 9 h à 10 h 30. Créneau sans cuisson à bord. Ustensiles, gilets et initiation inclus.",
+     "description": "Location d'un bateau barbecue électrique pour 10 personnes maximum, 1 h 30, de 9 h à 10 h 30. Pancakes ou pain perdu à cuire à bord en option. Ustensiles, gilets et initiation inclus.",
      "price": "70",
      "priceCurrency": "EUR",
      "url": "https://lesbarbecuesflottants.fr/#tarifs",
@@ -312,7 +312,7 @@
      "name": "Peut-on cuisiner à bord sur tous les créneaux ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Non. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont trop courts pour un repas avec cuisson : on y sert des repas froids, prêts à déguster. Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée."
+      "text": "Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont plus courts : à l'apéro, tout est prêt à déguster, et le matin, seuls nos menus pancakes et pain perdu se cuisent à bord."
      }
     },
     {
@@ -512,7 +512,7 @@
           <div class="formule__horaire">1 h 30 · 9 h – 10 h 30</div>
           <div class="formule__prix">70 € <small>/ bateau</small></div>
           <div class="formule__pers">soit <strong>7 € / pers.</strong> à 10</div>
-          <div class="formule__repas formule__repas--froid">🥐 Sans cuisson</div>
+          <div class="formule__repas formule__repas--froid">🥐 Pancakes ou pain perdu en option</div>
           <a href="#reservation" class="btn btn--contour" data-formule="petit-dej">Choisir</a>
         </div>
         <div class="formule">
@@ -583,30 +583,129 @@
         <h2>Venez les mains dans les poches</h2>
         <p>Le repas dépend de la durée de votre sortie : voici ce qui est possible sur chaque créneau.</p>
       </div>
-      <div class="repas">
-        <div class="repas__groupe">
+      <div class="repas" id="menus">
+        <p class="menus__mention"><strong>À savoir :</strong> visuels et composition non contractuels. Ils dépendent des stocks, de la disponibilité et de la saison.</p>
+        <div class="repas__groupe repas__groupe--large">
           <h3>Petit déjeuner</h3>
-          <p class="repas__creneau">9 h – 10 h 30 · sans cuisson</p>
-          <div class="option"><div class="option__icone">🥐</div><strong>Petit déjeuner</strong><span>12 € / pers.</span><ul class="option__detail"><li>Viennoiseries</li><li>Jus de fruits</li><li>Café ou thé</li></ul></div>
+          <p class="repas__creneau">9 h – 10 h 30 · aussi en demi-journée du matin et en journée</p>
+          <div class="menus">
+            <article class="menu">
+              <img src="images/menus/classique.jpg" alt="Croissants, cannelés, pain, confitures, fruits, jus et café sur la table du bateau" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Matin tranquille</h4>
+                <p class="menu__prix">12 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 7 € de bateau à 10, soit <strong>19 € chacun</strong></p>
+                <p>Viennoiserie, cannelé, tartines et boisson chaude : tout est prêt.</p>
+                <details><summary>Quantités par personne</summary><ul><li>1 croissant ou 1 chocolatine</li><li>1 cannelé</li><li>80 g de pain</li><li>20 g de beurre et 30 g de confiture</li><li>1 fruit de saison</li><li>20 cl de jus de fruits</li><li>1 café, thé ou chocolat</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/gourmand.jpg" alt="Pancakes qui cuisent sur la plaque, miel, caramel et fruits" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Matin pancakes</h4>
+                <p class="menu__prix">16 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 7 € de bateau à 10, soit <strong>23 € chacun</strong></p>
+                <p>Le Matin tranquille, plus la pâte à pancakes à cuire vous-mêmes au centre de la table.</p>
+                <details><summary>Quantités par personne</summary><ul><li>Tout le Matin tranquille</li><li>100 ml de pâte à pancakes liquide, pour 2 pancakes</li><li>20 g de caramel au beurre salé et 20 g de miel</li><li>100 g de fruits</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/painperdu.jpg" alt="Tranches de pain perdu dorées sur la plaque, viennoiseries et fruits" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Matin pain perdu</h4>
+                <p class="menu__prix">18 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 7 € de bateau à 10, soit <strong>25 € chacun</strong></p>
+                <p>Le Matin tranquille, plus la brioche à tremper et à dorer vous-mêmes.</p>
+                <details><summary>Quantités par personne</summary><ul><li>Tout le Matin tranquille</li><li>2 tranches de brioche</li><li>1 œuf, 8 cl de lait et du sucre vanillé, à mélanger</li><li>20 g de caramel et 20 g de chantilly</li><li>100 g de fruits</li></ul></details>
+              </div>
+            </article>
+          </div>
         </div>
-        <div class="repas__groupe">
+        <div class="repas__groupe repas__groupe--large">
           <h3>Apéro</h3>
           <p class="repas__creneau">15 h 30 – 17 h 30 · sans cuisson</p>
-          <div class="option"><div class="option__icone">🧀</div><strong>Plateau apéro</strong><span>12 € / pers.</span><ul class="option__detail"><li>Fromages</li><li>Charcuterie</li><li>Tapenades</li><li>Pain</li></ul></div>
+          <div class="menus menus--seul">
+            <article class="menu menu--large">
+              <img src="images/menus/apero.jpg" alt="Planches de charcuterie et de fromages, pain, olives et raisin face au lac" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Apéro des Graves</h4>
+                <p class="menu__prix">14 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 11 € de bateau à 10, soit <strong>25 € chacun</strong></p>
+                <p>Les planches du coin à partager, prêtes à déguster. Possible aussi au déjeuner, en soirée, en demi-journée et en journée.</p><p class="menu__note">Boissons non comprises.</p>
+                <details><summary>Quantités par personne</summary><ul><li>80 g de charcuterie et 20 g de grattons</li><li>60 g de fromages</li><li>80 g de pain</li><li>20 g de tapenade et 20 g d'olives</li><li>15 g de confiture de cerises noires</li><li>4 tomates cerises et 50 g de raisin</li></ul></details>
+              </div>
+            </article>
+          </div>
         </div>
         <div class="repas__groupe repas__groupe--large">
           <h3>Déjeuner, soirée, demi-journée, journée</h3>
           <p class="repas__creneau">3 h et plus · cuisson à bord 🔥</p>
-          <div class="options options--4">
-            <div class="option"><div class="option__icone">🥩</div><strong>Plateau viande, à griller</strong><span>20 € / pers.</span><ul class="option__detail"><li>Par personne : 1 saucisse, 1 merguez et 1 brochette</li><li>Un accompagnement froid (taboulé, salade d'été)</li><li>Sauces et pain</li></ul></div>
-            <div class="option"><div class="option__icone">🍔</div><strong>Menu hamburger</strong><span>18 € / pers.</span><ul class="option__detail"><li>Steak haché de bœuf de 150 g et bacon à griller</li><li>Pain brioché, cheddar, crudités</li><li>Pommes de terre à dorer et coleslaw</li></ul></div>
-            <div class="option"><div class="option__icone">🍕</div><strong>Menu pizza</strong><span>16 € / pers.</span><ul class="option__detail"><li>Deux petites pizzas chacun, à garnir et à cuire à bord</li><li>Mozzarella, jambon, chorizo, légumes grillés</li><li>Grande salade verte</li></ul></div>
-            <div class="option"><div class="option__icone">🍳</div><strong>Brunch, au déjeuner seulement</strong><span>30 € / pers.</span><ul class="option__detail"><li>Bacon, œufs et pommes de terre à griller</li><li>Pain perdu de brioche, pancakes, avocat</li><li>Gâteaux, boissons chaudes et jus de fruits</li></ul></div>
+          <div class="menus">
+            <article class="menu">
+              <img src="images/menus/viande.jpg" alt="Saucisses et brochettes sur le grill au centre de la table" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Plateau viande</h4>
+                <p class="menu__prix">20 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>41 € chacun</strong></p>
+                <p>Prêt à griller, avec un accompagnement froid.</p>
+                <details><summary>Quantités par personne</summary><ul><li>1 saucisse, 1 merguez et 1 brochette</li><li>1 accompagnement froid (taboulé ou salade d'été)</li><li>Sauces et pain</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/burger.jpg" alt="Hamburger garni, steaks sur le grill et bols de crudités" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Burger à bord</h4>
+                <p class="menu__prix">18 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>39 € chacun</strong></p>
+                <p>Les steaks grillent, chacun compose son burger.</p>
+                <details><summary>Quantités par personne</summary><ul><li>1 steak haché de bœuf de 150 g</li><li>2 tranches de bacon et du cheddar</li><li>1 pain brioché</li><li>Crudités et sauces</li><li>200 g de pommes de terre à dorer</li><li>100 g de coleslaw</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/pizza.jpg" alt="Petites pizzas sur la plaque, entourées de bols de garnitures" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Pizza du lac</h4>
+                <p class="menu__prix">16 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>37 € chacun</strong></p>
+                <p>Un bar à garnitures au milieu de la table : chacun invente ses 2 petites pizzas, toutes différentes.</p>
+                <details><summary>Quantités par personne</summary><ul><li>2 pâtes de 15 cm</li><li>80 g de sauce tomate ou de crème</li><li>120 g de fromages (mozzarella, chèvre, emmental)</li><li>60 g de viandes (jambon, chorizo, magret fumé)</li><li>120 g de légumes (poivrons, courgettes, champignons, oignon rouge, tomates cerises, olives)</li><li>Miel, basilic et roquette</li><li>50 g de salade</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/brunch.jpg" alt="Œufs, bacon et pain perdu sur la plaque, pancakes, avocats et gâteaux" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Brunch flottant</h4>
+                <p class="menu__prix">30 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>51 € chacun</strong></p>
+                <p>Salé, sucré, à cuire ensemble au milieu du lac.</p><p class="menu__note">Au déjeuner seulement.</p>
+                <details><summary>Quantités par personne</summary><ul><li>3 tranches de bacon et 1 œuf</li><li>150 g de pommes de terre</li><li>1 tranche de pain perdu</li><li>100 ml de pâte, pour 2 pancakes</li><li>½ avocat, 30 g de fromage frais et 2 tranches de pain</li><li>100 g de fruits</li><li>1 part de carrot cake et 1 roulé à la cannelle</li><li>1 boisson chaude et 20 cl de jus</li><li>Version végétarienne : avocat entier et 2e œuf à la place du bacon</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/sudouest.jpg" alt="Magret sur le grill, foie gras, cabécous et cannelés" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Grand Sud-Ouest</h4>
+                <p class="menu__prix">29 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>50 € chacun</strong></p>
+                <p>Magret et aiguillettes à griller, foie gras et cabécou.</p>
+                <details><summary>Quantités par personne</summary><ul><li>½ magret de canard (environ 180 g)</li><li>80 g d'aiguillettes</li><li>50 g de foie gras mi-cuit et 20 g de confit d'oignons</li><li>200 g de pommes de terre</li><li>40 g de salade aux noix</li><li>1 cabécou</li><li>2 tranches de pain</li><li>1 cannelé</li></ul></details>
+              </div>
+            </article>
+            <article class="menu">
+              <img src="images/menus/fruitsdemer.jpg" alt="Araignée de mer entière au centre d'un plateau de fruits de mer sur glace" width="800" height="600" loading="lazy">
+              <div class="menu__corps">
+                <h4>Plateau de la mer</h4>
+                <p class="menu__prix">32 € <small>/ pers.</small></p>
+                <p class="menu__total">+ 21 € de bateau à 10, soit <strong>53 € chacun</strong></p>
+                <p>Une araignée de mer entière trône au milieu du plateau. Rien à cuire.</p><p class="menu__note">À commander 72 h à l'avance.</p>
+                <details><summary>Quantités par personne</summary><ul><li>À partager : 1 araignée de mer entière d'environ 1 kg par bateau (ou 1 tourteau entier, selon l'arrivage)</li><li>1 pince de tourteau</li><li>2 huîtres du bassin d'Arcachon</li><li>3 langoustines et 4 grosses crevettes</li><li>100 g de bulots et 50 g de bigorneaux</li><li>2 moules et 1 palourde</li><li>Pain de seigle, beurre, mayonnaise, vinaigre à l'échalote et citron</li><li>1 cannelé</li></ul></details>
+              </div>
+            </article>
           </div>
-          <p class="repas__aussi">Ou vos propres grillades. Le plateau apéro est possible aussi, et le petit déjeuner si vous partez le matin à 9 h ou 10 h.</p>
+          <p class="repas__aussi">Ou vos propres grillades. Totaux calculés pour 10 personnes sur un déjeuner ou une soirée (210 € le bateau).</p>
         </div>
       </div>
-      <p class="repas__regle">Les créneaux Petit déjeuner et Apéro sont trop courts pour cuisiner à bord : on y sert des repas prêts à déguster.</p>
+      <p class="repas__regle">Le petit déjeuner et l'apéro sont des créneaux courts : à l'apéro, tout est prêt à déguster ; le matin, seuls les pancakes et le pain perdu se cuisent à bord.</p>
       <h3 class="repas__titre">À ajouter sur tous les créneaux</h3>
       <div class="options options--4">
         <div class="option"><div class="option__icone">🥧</div><strong>Dessert</strong><span>8 € / pers.</span><ul class="option__detail"><li>Une tarte aux fruits de saison</li><li>Ou des mignardises</li></ul></div>
@@ -614,7 +713,7 @@
         <div class="option"><div class="option__icone">🌹</div><strong>Pétales de rose</strong><span>30 €</span><ul class="option__detail"><li>Pétales de rose disposés à bord</li></ul></div>
         <div class="option"><div class="option__icone">🍾</div><strong>Champagne</strong><span>40 €</span><ul class="option__detail"><li>Une bouteille de champagne servie fraîche</li></ul></div>
       </div>
-      <p class="inclus" style="color:rgba(255,255,255,0.88);font-size:0.82rem;margin-top:22px;">Composition indicative, non contractuelle : elle peut évoluer selon les saisons et les disponibilités.</p>
+      <p class="inclus" style="color:rgba(255,255,255,0.88);font-size:0.82rem;margin-top:22px;">Visuels et composition non contractuels : ils dépendent des stocks, de la disponibilité et de la saison. Allergie ou intolérance : précisez-la dans votre demande. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
       <p class="inclus" style="color:rgba(255,255,255,0.92);">Anniversaire, EVG ou EVJF, sortie d'entreprise : pour les groupes de plus de 10 personnes, appelez-nous au <a href="tel:0698094889" style="color:#fff;font-weight:800;">06 98 09 48 89</a>.</p>
     </div>
   </section>
@@ -665,7 +764,7 @@
         <details><summary>Faut-il un permis bateau ?</summary><p>Non. Nos bateaux électriques se pilotent sans permis sur un plan d'eau privé. Une initiation de 15 minutes est incluse dans chaque réservation. Le barreur doit être majeur.</p></details>
         <details><summary>Combien de personnes par bateau ?</summary><p>Chaque bateau accueille jusqu'à 10 personnes. Au-delà, vous pouvez réserver les deux bateaux en même temps : contactez-nous pour un tarif groupe.</p></details>
         <details><summary>Le matériel de barbecue est-il fourni ?</summary><p>Le gaz, les pinces et les ustensiles de base sont fournis sur tous les créneaux avec cuisson : déjeuner, soirée, demi-journée et journée. Vous apportez vos aliments, ou vous choisissez nos plateaux en option.</p></details>
-        <details><summary>Peut-on cuisiner à bord sur tous les créneaux ?</summary><p>Non. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont trop courts pour un repas avec cuisson : on y sert des repas froids, prêts à déguster. Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée.</p></details>
+        <details><summary>Peut-on cuisiner à bord sur tous les créneaux ?</summary><p>Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont plus courts : à l'apéro, tout est prêt à déguster, et le matin, seuls nos menus pancakes et pain perdu se cuisent à bord.</p></details>
         <details><summary>Peut-on apporter de l'alcool ?</summary><p>Oui, vous pouvez apporter vos boissons, à consommer avec modération. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute.</p></details>
         <details><summary>Quelle est l'autonomie des bateaux ?</summary><p>Les batteries sont chargées avant chaque sortie et couvrent largement la durée de nos formules. Le moteur électrique est silencieux : vous profitez du calme du lac.</p></details>
         <details><summary>Quand ouvrez-vous ?</summary><p>L'ouverture est prévue le 1er mars 2027, pour une saison de mars à octobre. Vous pouvez dès maintenant envoyer une demande de pré-réservation : nous vous confirmons la date par email ou par téléphone.</p></details>
@@ -732,17 +831,22 @@
             <span class="champ__titre">Repas et options à bord</span>
             <p id="bf-repas-note" class="repas-note" aria-live="polite"></p>
             <div class="choix choix--options">
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-petit-dej" data-price="12" data-creneaux="petit-dej demi-matin journee"><span class="choix__boite"><span>🥐 Petit déjeuner</span><em>+12 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-apero" data-price="12" data-creneaux="apres-midi midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🧀 Plateau apéro</span><em>+12 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-petit-dej" data-price="12" data-creneaux="petit-dej demi-matin journee"><span class="choix__boite"><span>🥐 Matin tranquille</span><em>+12 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-pancakes" data-price="16" data-creneaux="petit-dej demi-matin journee"><span class="choix__boite"><span>🥞 Matin pancakes</span><em>+16 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-pain-perdu" data-price="18" data-creneaux="petit-dej demi-matin journee"><span class="choix__boite"><span>🍞 Matin pain perdu</span><em>+18 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-apero-graves" data-price="14" data-creneaux="apres-midi midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🧀 Apéro des Graves</span><em>+14 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-viande" data-price="20" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🥩 Plateau viande</span><em>+20 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-burger" data-price="18" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍔 Menu hamburger</span><em>+18 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-pizza" data-price="16" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍕 Menu pizza</span><em>+16 € / pers.</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-brunch" data-price="30" data-creneaux="midi"><span class="choix__boite"><span>🍳 Brunch</span><em>+30 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-burger" data-price="18" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍔 Burger à bord</span><em>+18 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-pizza" data-price="16" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🍕 Pizza du lac</span><em>+16 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-brunch" data-price="30" data-creneaux="midi"><span class="choix__boite"><span>🍳 Brunch flottant</span><em>+30 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-sud-ouest" data-price="29" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🦆 Grand Sud-Ouest</span><em>+29 € / pers.</em></span></label>
+              <label><input type="checkbox" class="boat-opt-cb" id="bopt-mer" data-price="32" data-creneaux="midi soiree demi-matin demi-soir journee"><span class="choix__boite"><span>🦀 Plateau de la mer</span><em>+32 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-dessert" data-price="8"><span class="choix__boite"><span>🥧 Dessert</span><em>+8 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-cafe" data-price="15" data-flat="true"><span class="choix__boite"><span>☕ Café</span><em>+15 €</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-roses" data-price="30" data-flat="true"><span class="choix__boite"><span>🌹 Pétales de rose</span><em>+30 €</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-champagne" data-price="40" data-flat="true"><span class="choix__boite"><span>🍾 Champagne</span><em>+40 €</em></span></label>
             </div>
+            <p class="repas-note repas-note--mention">Visuels et composition non contractuels : ils dépendent des stocks, de la disponibilité et de la saison. <a href="#menus">Voir les menus en détail</a></p>
           </div>
           <div class="champ-2">
             <div class="champ">
@@ -825,7 +929,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
-  <script src="js/reservation.js?v=20261226g"></script>
+  <script src="js/reservation.js?v=20261229a"></script>
   <script src="js/disponibilites.js?v=20261213"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>
