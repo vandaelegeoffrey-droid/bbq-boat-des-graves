@@ -27,7 +27,8 @@
     // Boissons : prix par bouteille, nombre de bouteilles dans reservation.quantites (1 si absent)
     'bopt-graves-rouge': { nom: 'Graves rouge (75 cl)', prix: 16, forfait: true, boisson: true },
     'bopt-graves-blanc': { nom: 'Graves blanc (75 cl)', prix: 16, forfait: true, boisson: true },
-    'bopt-lillet': { nom: 'Lillet (75 cl)', prix: 28, forfait: true, boisson: true },
+    'bopt-lillet-blanc': { nom: 'Lillet blanc (75 cl)', prix: 28, forfait: true, boisson: true },
+    'bopt-lillet-rouge': { nom: 'Lillet rouge (75 cl)', prix: 28, forfait: true, boisson: true },
     'bopt-champagne': { nom: 'Champagne (75 cl)', prix: 40, forfait: true, boisson: true },
     'bopt-biere': { nom: 'Bière artisanale (33 cl)', prix: 4, forfait: true, boisson: true },
     'bopt-jus-raisin': { nom: 'Jus de raisin (75 cl)', prix: 7, forfait: true, boisson: true },
