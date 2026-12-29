@@ -43,7 +43,15 @@
       const p = parseInt(cb.dataset.price, 10) || 0;
       return s + (cb.dataset.flat === 'true' ? p : p * nb);
     }, 0);
-    return { formule, nb, nbBateaux, base, options, total: base + options, ids: cases.map(cb => cb.id) };
+    // Boissons : un nombre de bouteilles par ligne, enregistré dans « quantites »
+    const quantites = {};
+    let boissons = 0;
+    document.querySelectorAll('.boisson-qte').forEach(q => {
+      const n = Math.min(40, Math.max(0, Math.floor(Number(q.value)) || 0));
+      if (n) { quantites[q.id] = n; boissons += n * Number(q.dataset.price); }
+    });
+    const extras = options + boissons;
+    return { formule, nb, nbBateaux, base, options: extras, total: base + extras, ids: cases.map(cb => cb.id).concat(Object.keys(quantites)), quantites };
   }
 
   // Pré-remplit l'occasion depuis les pages dédiées (?occasion=EVG / EVJF, etc.)
@@ -154,6 +162,7 @@
     if (el('bf-bateau').value !== 'les-deux' && parseInt(el('bf-nb').value, 10) > 10) el('bf-nb').value = '10';
   });
   form.addEventListener('change', () => { majRecap(); if (codeInput.value.trim()) majCode(); });
+  form.addEventListener('input', e => { if (e.target.classList.contains('boisson-qte')) majRecap(); });
   majRecap();
 
   // Boutons « Choisir » des cartes de formules
@@ -217,7 +226,7 @@
         type: 'bateau', status: 'pending',
         prenom, nom, email, tel,
         bateau: el('bf-bateau').value, formule: c.formule, date, nb: c.nb,
-        options: c.ids, optionsPrice: c.options, totalPrice: totalRemise, remisePct,
+        options: c.ids, quantites: c.quantites, optionsPrice: c.options, totalPrice: totalRemise, remisePct,
         occasion: el('bf-occasion').value, message: el('bf-message').value.trim(),
         codePartenaire,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
