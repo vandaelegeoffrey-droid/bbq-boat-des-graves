@@ -147,7 +147,7 @@ window.StatsBF = (function () {
     // ── Options vendues ──
     barres('viz-options', Object.entries(ctx.OPTIONS).map(([id, o]) => {
       const l = an.filter(r => (r.options || []).includes(id));
-      return { libelle: o.nom, valeur: somme(l, r => o.prix * (o.forfait ? 1 : (Number(r.nb) || 0))), sous: `${l.length} fois`, test: r => enAn(r) && (r.options || []).includes(id) };
+      return { libelle: o.nom, valeur: somme(l, r => o.prix * (o.boisson ? (r.quantites || {})[id] || 1 : o.forfait ? 1 : (Number(r.nb) || 0))), sous: `${l.length} fois`, test: r => enAn(r) && (r.options || []).includes(id) };
     }).filter(l => l.valeur).sort((a, b) => b.valeur - a.valeur), 'Option');
 
     rendreClients(an, enAn);

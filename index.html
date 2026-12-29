@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261229a">
+  <link rel="stylesheet" href="css/style.css?v=20261229b">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
   <script type="application/ld+json">
@@ -272,7 +272,7 @@
      "name": "Combien coûte une sortie en bateau barbecue ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Le prix est fixé par bateau, à partager entre vous : de 70 € (petit déjeuner, 1 h 30) à 390 € (journée, 8 h). À 10 personnes, cela revient de 7 € à 39 € par personne. Les plateaux repas et le champagne sont en option."
+      "text": "Le prix est fixé par bateau, à partager entre vous : de 70 € (petit déjeuner, 1 h 30) à 390 € (journée, 8 h). À 10 personnes, cela revient de 7 € à 39 € par personne. Les menus et les boissons sont en option."
      }
     },
     {
@@ -320,7 +320,7 @@
      "name": "Peut-on apporter de l'alcool ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Oui, vous pouvez apporter vos boissons, à consommer avec modération. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute."
+      "text": "Oui, vous pouvez apporter vos boissons, à consommer avec modération, ou en commander en option : elles sont remises fermées avant l'embarquement. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute."
      }
     },
     {
@@ -631,7 +631,7 @@
                 <h4>Apéro des Graves</h4>
                 <p class="menu__prix">14 € <small>/ pers.</small></p>
                 <p class="menu__total">+ 11 € de bateau à 10, soit <strong>25 € chacun</strong></p>
-                <p>Les planches du coin à partager, prêtes à déguster. Possible aussi au déjeuner, en soirée, en demi-journée et en journée.</p><p class="menu__note">Boissons non comprises.</p>
+                <p>Les planches du coin à partager, prêtes à déguster. Possible aussi au déjeuner, en soirée, en demi-journée et en journée.</p><p class="menu__note">Boissons non comprises, <a href="#boissons" style="color:inherit">à choisir en option</a>.</p>
                 <details><summary>Quantités par personne</summary><ul><li>80 g de charcuterie et 20 g de grattons</li><li>60 g de fromages</li><li>80 g de pain</li><li>20 g de tapenade et 20 g d'olives</li><li>15 g de confiture de cerises noires</li><li>4 tomates cerises et 50 g de raisin</li></ul></details>
               </div>
             </article>
@@ -707,13 +707,19 @@
       </div>
       <p class="repas__regle">Le petit déjeuner et l'apéro sont des créneaux courts : à l'apéro, tout est prêt à déguster ; le matin, seuls les pancakes et le pain perdu se cuisent à bord.</p>
       <h3 class="repas__titre">À ajouter sur tous les créneaux</h3>
-      <div class="options options--4">
+      <div class="options">
         <div class="option"><div class="option__icone">🥧</div><strong>Dessert</strong><span>8 € / pers.</span><ul class="option__detail"><li>Une tarte aux fruits de saison</li><li>Ou des mignardises</li></ul></div>
         <div class="option"><div class="option__icone">☕</div><strong>Café</strong><span>15 € / bateau</span><ul class="option__detail"><li>Thermos de 10 tasses</li></ul></div>
         <div class="option"><div class="option__icone">🌹</div><strong>Pétales de rose</strong><span>30 €</span><ul class="option__detail"><li>Pétales de rose disposés à bord</li></ul></div>
-        <div class="option"><div class="option__icone">🍾</div><strong>Champagne</strong><span>40 €</span><ul class="option__detail"><li>Une bouteille de champagne servie fraîche</li></ul></div>
       </div>
-      <p class="inclus" style="color:rgba(255,255,255,0.88);font-size:0.82rem;margin-top:22px;">Visuels et composition non contractuels : ils dépendent des stocks, de la disponibilité et de la saison. Allergie ou intolérance : précisez-la dans votre demande. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+      <h3 class="repas__titre" id="boissons">Les boissons</h3>
+      <p class="repas__creneau">Prix par bouteille. Vous choisissez les quantités dans votre demande.</p>
+      <div class="boissons">
+        <div class="boissons__carte"><h4>Avec alcool</h4><ul><li><span>🍷 Graves rouge <small>75 cl</small></span><strong>16 €</strong></li><li><span>🥂 Graves blanc <small>75 cl</small></span><strong>16 €</strong></li><li><span>🍊 Lillet, né à Podensac <small>75 cl</small></span><strong>28 €</strong></li><li><span>🍾 Champagne <small>75 cl</small></span><strong>40 €</strong></li><li><span>🍺 Bière artisanale <small>33 cl</small></span><strong>4 €</strong></li></ul></div>
+        <div class="boissons__carte"><h4>Sans alcool</h4><ul><li><span>🍇 Jus de raisin <small>75 cl</small></span><strong>7 €</strong></li><li><span>💧 Eau gazeuse <small>1 L</small></span><strong>3 €</strong></li></ul></div>
+      </div>
+      <p class="boissons__loi">Bouteilles vendues fermées et remises avant l'embarquement, sans service à bord. Le pilote ne boit pas d'alcool. Vente d'alcool interdite aux moins de 18 ans, pièce d'identité demandée. <strong>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</strong></p>
+      <p class="inclus" style="color:rgba(255,255,255,0.88);font-size:0.82rem;margin-top:22px;">Visuels et composition non contractuels : ils dépendent des stocks, de la disponibilité et de la saison. Allergie ou intolérance : précisez-la dans votre demande.</p>
       <p class="inclus" style="color:rgba(255,255,255,0.92);">Anniversaire, EVG ou EVJF, sortie d'entreprise : pour les groupes de plus de 10 personnes, appelez-nous au <a href="tel:0698094889" style="color:#fff;font-weight:800;">06 98 09 48 89</a>.</p>
     </div>
   </section>
@@ -759,13 +765,13 @@
       </div>
       <div class="faq">
         <details><summary>Où se trouvent Les Barbecues Flottants ?</summary><p>Sur le lac privé de Podensac (33720), en Gironde, à environ 30 km au sud de Bordeaux, au cœur du vignoble des Graves, entre Bordeaux et Langon.</p></details>
-        <details><summary>Combien coûte une sortie en bateau barbecue ?</summary><p>Le prix est fixé par bateau, à partager entre vous : de 70 € (petit déjeuner, 1 h 30) à 390 € (journée, 8 h). À 10 personnes, cela revient de 7 € à 39 € par personne. Les plateaux repas et le champagne sont en option.</p></details>
+        <details><summary>Combien coûte une sortie en bateau barbecue ?</summary><p>Le prix est fixé par bateau, à partager entre vous : de 70 € (petit déjeuner, 1 h 30) à 390 € (journée, 8 h). À 10 personnes, cela revient de 7 € à 39 € par personne. Les menus et les boissons sont en option.</p></details>
         <details><summary>Peut-on privatiser les bateaux pour un anniversaire, un EVJF ou une sortie d'entreprise ?</summary><p>Oui. Chaque bateau accueille jusqu'à 10 personnes et les deux bateaux peuvent être réservés ensemble pour 20 personnes. Pour un groupe, un CSE ou une entreprise, appelez le 06 98 09 48 89.</p></details>
         <details><summary>Faut-il un permis bateau ?</summary><p>Non. Nos bateaux électriques se pilotent sans permis sur un plan d'eau privé. Une initiation de 15 minutes est incluse dans chaque réservation. Le barreur doit être majeur.</p></details>
         <details><summary>Combien de personnes par bateau ?</summary><p>Chaque bateau accueille jusqu'à 10 personnes. Au-delà, vous pouvez réserver les deux bateaux en même temps : contactez-nous pour un tarif groupe.</p></details>
         <details><summary>Le matériel de barbecue est-il fourni ?</summary><p>Le gaz, les pinces et les ustensiles de base sont fournis sur tous les créneaux avec cuisson : déjeuner, soirée, demi-journée et journée. Vous apportez vos aliments, ou vous choisissez nos plateaux en option.</p></details>
         <details><summary>Peut-on cuisiner à bord sur tous les créneaux ?</summary><p>Le barbecue s'utilise au déjeuner, en soirée, en demi-journée et en journée. Le petit déjeuner (1 h 30) et l'apéro (2 h) sont plus courts : à l'apéro, tout est prêt à déguster, et le matin, seuls nos menus pancakes et pain perdu se cuisent à bord.</p></details>
-        <details><summary>Peut-on apporter de l'alcool ?</summary><p>Oui, vous pouvez apporter vos boissons, à consommer avec modération. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute.</p></details>
+        <details><summary>Peut-on apporter de l'alcool ?</summary><p>Oui, vous pouvez apporter vos boissons, à consommer avec modération, ou en commander en option : elles sont remises fermées avant l'embarquement. Le barreur désigné doit rester sobre et peut se voir refuser le départ en cas de doute.</p></details>
         <details><summary>Quelle est l'autonomie des bateaux ?</summary><p>Les batteries sont chargées avant chaque sortie et couvrent largement la durée de nos formules. Le moteur électrique est silencieux : vous profitez du calme du lac.</p></details>
         <details><summary>Quand ouvrez-vous ?</summary><p>L'ouverture est prévue le 1er mars 2027, pour une saison de mars à octobre. Vous pouvez dès maintenant envoyer une demande de pré-réservation : nous vous confirmons la date par email ou par téléphone.</p></details>
         <details><summary>Que se passe-t-il en cas de mauvais temps ?</summary><p>En cas d'orage ou de vent fort (plus de 50 km/h), nous annulons la sortie et vous proposons un report ou un remboursement intégral. La météo est vérifiée la veille et nous vous prévenons si nécessaire.</p></details>
@@ -844,9 +850,21 @@
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-dessert" data-price="8"><span class="choix__boite"><span>🥧 Dessert</span><em>+8 € / pers.</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-cafe" data-price="15" data-flat="true"><span class="choix__boite"><span>☕ Café</span><em>+15 €</em></span></label>
               <label><input type="checkbox" class="boat-opt-cb" id="bopt-roses" data-price="30" data-flat="true"><span class="choix__boite"><span>🌹 Pétales de rose</span><em>+30 €</em></span></label>
-              <label><input type="checkbox" class="boat-opt-cb" id="bopt-champagne" data-price="40" data-flat="true"><span class="choix__boite"><span>🍾 Champagne</span><em>+40 €</em></span></label>
             </div>
             <p class="repas-note repas-note--mention">Visuels et composition non contractuels : ils dépendent des stocks, de la disponibilité et de la saison. <a href="#menus">Voir les menus en détail</a></p>
+          </div>
+          <div class="champ">
+            <span class="champ__titre">Boissons, nombre de bouteilles</span>
+            <div class="boissons-choix">
+              <label class="boisson" for="bopt-graves-rouge"><span>🍷 Graves rouge <small>75 cl</small></span><em>16 €</em><input type="number" class="boisson-qte" id="bopt-graves-rouge" data-price="16" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-graves-blanc"><span>🥂 Graves blanc <small>75 cl</small></span><em>16 €</em><input type="number" class="boisson-qte" id="bopt-graves-blanc" data-price="16" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-lillet"><span>🍊 Lillet <small>75 cl</small></span><em>28 €</em><input type="number" class="boisson-qte" id="bopt-lillet" data-price="28" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-champagne"><span>🍾 Champagne <small>75 cl</small></span><em>40 €</em><input type="number" class="boisson-qte" id="bopt-champagne" data-price="40" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-biere"><span>🍺 Bière artisanale <small>33 cl</small></span><em>4 €</em><input type="number" class="boisson-qte" id="bopt-biere" data-price="4" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-jus-raisin"><span>🍇 Jus de raisin <small>75 cl</small></span><em>7 €</em><input type="number" class="boisson-qte" id="bopt-jus-raisin" data-price="7" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+              <label class="boisson" for="bopt-eau-gazeuse"><span>💧 Eau gazeuse <small>1 L</small></span><em>3 €</em><input type="number" class="boisson-qte" id="bopt-eau-gazeuse" data-price="3" min="0" max="40" step="1" value="0" inputmode="numeric"></label>
+            </div>
+            <p class="repas-note repas-note--mention">Bouteilles remises fermées avant l'embarquement. Alcool interdit aux moins de 18 ans. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
           </div>
           <div class="champ-2">
             <div class="champ">
@@ -929,7 +947,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js?v=20261213"></script>
   <script src="js/partenaires.js?v=20261213"></script>
-  <script src="js/reservation.js?v=20261229a"></script>
+  <script src="js/reservation.js?v=20261229b"></script>
   <script src="js/disponibilites.js?v=20261213"></script>
   <script src="js/visites.js?v=20261218" defer></script>
 </body>

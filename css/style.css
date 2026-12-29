@@ -344,3 +344,20 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); }
 @media (min-width: 901px) { .menu--large { flex-direction: row; } .menu--large img { width: 44%; } .menu--large .menu__corps { justify-content: center; padding: 22px 28px; } .menu--large details { margin-top: 6px; } }
 @media (max-width: 900px) { .menus { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .menus { grid-template-columns: 1fr; } }
+
+/* Boissons : liste sur l'accueil et quantités dans le formulaire */
+.boissons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; align-items: start; }
+.boissons__carte { background: #fff; color: var(--texte); border-radius: 14px; padding: 16px 20px; }
+.boissons__carte h4 { font: 700 1.1rem var(--titre); color: var(--orange-dark); }
+.boissons__carte ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.boissons__carte li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--bord); }
+.boissons__carte li:first-child { border-top: 0; }
+.boissons__carte small, .boisson small { color: var(--gris); white-space: nowrap; }
+.boissons__carte strong { white-space: nowrap; }
+.boissons__loi { margin-top: 14px; font-size: 0.88rem; }
+.boissons-choix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.champ .boisson { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border: 1.5px solid var(--bord); border-radius: 12px; font-size: 0.88rem; font-weight: 500; }
+.boisson span { flex: 1; }
+.boisson em { font-style: normal; font-weight: 700; color: var(--orange-dark); white-space: nowrap; }
+.champ .boisson input { width: 64px; padding: 8px; text-align: center; }
+@media (max-width: 560px) { .boissons, .boissons-choix { grid-template-columns: 1fr; } }

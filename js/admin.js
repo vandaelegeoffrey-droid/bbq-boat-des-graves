@@ -24,7 +24,14 @@
     'bopt-dessert':   { nom: 'Dessert', prix: 8 },
     'bopt-cafe':      { nom: 'Café (thermos 10 tasses)', prix: 15, forfait: true },
     'bopt-roses':     { nom: 'Pétales de rose', prix: 30, forfait: true },
-    'bopt-champagne': { nom: 'Champagne', prix: 40, forfait: true },
+    // Boissons : prix par bouteille, nombre de bouteilles dans reservation.quantites (1 si absent)
+    'bopt-graves-rouge': { nom: 'Graves rouge (75 cl)', prix: 16, forfait: true, boisson: true },
+    'bopt-graves-blanc': { nom: 'Graves blanc (75 cl)', prix: 16, forfait: true, boisson: true },
+    'bopt-lillet': { nom: 'Lillet (75 cl)', prix: 28, forfait: true, boisson: true },
+    'bopt-champagne': { nom: 'Champagne (75 cl)', prix: 40, forfait: true, boisson: true },
+    'bopt-biere': { nom: 'Bière artisanale (33 cl)', prix: 4, forfait: true, boisson: true },
+    'bopt-jus-raisin': { nom: 'Jus de raisin (75 cl)', prix: 7, forfait: true, boisson: true },
+    'bopt-eau-gazeuse': { nom: 'Eau gazeuse (1 L)', prix: 3, forfait: true, boisson: true },
   };
   const STATUTS = { pending: 'En attente', confirmed: 'Confirmée', cancelled: 'Annulée' };
   const BATEAUX = { 'Martin Pêcheur': 'Martin-Pêcheur', 'Pic Vert': 'Pic Vert' };
@@ -482,7 +489,7 @@
 
   // ── Fiche ──
   el('r-formule').innerHTML = Object.entries(FORMULES).map(([v, f]) => `<option value="${v}">${f.nom} · ${heure(f.debut)} – ${heure(f.fin)} · ${f.prix} €</option>`).join('');
-  el('r-options').innerHTML = Object.entries(OPTIONS).map(([id, o]) => `<label><input type="checkbox" value="${id}">${o.nom} (+${o.prix} €${o.forfait ? '' : ' / pers.'})</label>`).join('');
+  el('r-options').innerHTML = Object.entries(OPTIONS).map(([id, o]) => o.boisson ? `<label><input type="number" class="qte" data-id="${id}" min="0" max="40" value="0">${o.nom} (${o.prix} €)</label>` : `<label><input type="checkbox" value="${id}">${o.nom} (+${o.prix} €${o.forfait ? '' : ' / pers.'})</label>`).join('');
 
   function choisir(groupe, valeur) {
     el(groupe).querySelectorAll('button').forEach(b => b.classList.toggle('actif', b.dataset.v === valeur));
@@ -506,7 +513,9 @@
   function calculFiche() {
     const nb = Number(el('r-nb').value) || 1;
     const ids = [...el('r-options').querySelectorAll('input:checked')].map(c => c.value);
-    const options = ids.reduce((s, id) => s + OPTIONS[id].prix * (OPTIONS[id].forfait ? 1 : nb), 0);
+    const quantites = {};
+    el('r-options').querySelectorAll('.qte').forEach(q => { const n = Math.max(0, Math.floor(Number(q.value)) || 0); if (n) { quantites[q.dataset.id] = n; ids.push(q.dataset.id); } });
+    const options = ids.reduce((s, id) => s + OPTIONS[id].prix * (OPTIONS[id].boisson ? quantites[id] : OPTIONS[id].forfait ? 1 : nb), 0);
     const base = ((FORMULES[el('r-formule').value] || {}).prix || 0) * (el('r-bateau').value === DEUX ? 2 : 1);
     const rem = remiseFiche();
     const montantRemise = Math.round(base * rem.pct) / 100;
@@ -521,7 +530,7 @@
     el('r-acompte-sugg').textContent = euro(acompte);
     el('r-reste-sugg').textContent = euro(Math.max(0, reste));
     majMessage(choisi('r-demande') === 'solde' ? Math.max(0, reste) : acompte, total);
-    return { ids, options, calc, total, remisePct: rem.pct, codePartenaire: rem.code, prixManuel: saisi !== '' };
+    return { ids, quantites, options, calc, total, remisePct: rem.pct, codePartenaire: rem.code, prixManuel: saisi !== '' };
   }
 
   // Message prêt à envoyer au client avec le lien SumUp
@@ -569,7 +578,8 @@
     el('r-date').value = r.date || ''; el('r-formule').value = FORMULES[r.formule] ? r.formule : 'soiree';
     el('r-bateau').value = BATEAUX[r.bateau] || r.bateau === DEUX ? r.bateau : 'indifferent';
     el('r-nb').value = r.nb || 4;
-    el('r-options').querySelectorAll('input').forEach(c => { c.checked = (r.options || []).includes(c.value); c.closest('label').hidden = !!OPTIONS[c.value].ancien && !c.checked; });
+    el('r-options').querySelectorAll('.qte').forEach(q => { const i = q.dataset.id; q.value = (r.options || []).includes(i) ? (r.quantites || {})[i] || 1 : 0; });
+    el('r-options').querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = (r.options || []).includes(c.value); c.closest('label').hidden = !!OPTIONS[c.value].ancien && !c.checked; });
     el('r-acompte').value = paye(r);
     el('r-note').value = r.noteInterne || '';
     choisir('r-moyen', r.moyenPaiement || '');
@@ -601,7 +611,7 @@
       tel: el('r-tel').value.trim(), email: el('r-email').value.trim(),
       date: el('r-date').value, formule: el('r-formule').value, bateau: el('r-bateau').value,
       nb: Number(el('r-nb').value) || 1,
-      options: c.ids, optionsPrice: c.options, totalPrice: c.total, prixManuel: c.prixManuel,
+      options: c.ids, quantites: c.quantites, optionsPrice: c.options, totalPrice: c.total, prixManuel: c.prixManuel,
       codePartenaire: c.codePartenaire, remisePct: c.remisePct, lienPaiement: el('r-lien').value.trim(),
       acompte: Number(el('r-acompte').value) || 0,
       moyenPaiement: choisi('r-moyen'), status: choisi('r-statut') || 'pending',
