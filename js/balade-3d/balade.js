@@ -10,8 +10,8 @@ import { WebGLRenderer, PerspectiveCamera, Vector3 } from './three-r188.min.js';
 import { creerMonde, GLSL } from './monde.js?v=20261226f';
 import { ACCUEIL, enAccueil } from './lieu.js?v=20261226f';
 import { hasard } from './formes.js';
-import { FORMULES, MENUS, CUISSON, propose, heureEcrite } from './offre.js?v=20261226g';
-import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261226g';
+import { FORMULES, MENUS, CUISSON, propose, heureEcrite } from './offre.js?v=20261229a';
+import { creerBateau, place, R_SIEGE, PLANCHER } from './bateau.js?v=20261229a';
 import { creerConvives, OBJET } from './convives.js?v=20261226c';
 
 import { creerNature } from './nature.js?v=20261226f';
@@ -206,7 +206,7 @@ async function demarrer() {
   }
   function choisirFormule(f, m) {
     if (!m || !propose(m, f)) m = MENUS.find(q => q.id === f.menu); bMenus.forEach((b, k) => { b.hidden = !propose(MENUS[k], f); });
-    const q = suite.findLastIndex(b => b[1] <= t); formule = f; suite = montage(f); $('note-repas').textContent = CUISSON.includes(f.id) ? 'Cuisson possible sur ce créneau.' : 'Créneau trop court pour cuisiner : repas sans cuisson.'; if (!fini) t = min(t, suite[q][2] - .1); marquer(bFormules, FORMULES, f); choisirMenu(m);
+    const q = suite.findLastIndex(b => b[1] <= t); formule = f; suite = montage(f); $('note-repas').textContent = CUISSON.includes(f.id) ? 'Cuisson possible sur ce créneau.' : f.id === 'petit-dej' ? 'Créneau court : seuls les pancakes et le pain perdu se cuisent à bord.' : 'Créneau trop court pour cuisiner : repas sans cuisson.'; if (!fini) t = min(t, suite[q][2] - .1); marquer(bFormules, FORMULES, f); choisirMenu(m);
     try { sessionStorage.setItem('balade-formule', f.id); } catch { /* navigation privée */ }
   }
   const bFormules = pastilles('formules', FORMULES, f => choisirFormule(f)), bMenus = pastilles('menus', MENUS, m => choisirMenu(m));

@@ -62,7 +62,7 @@
     if (option) option.checked = true;
   } catch (e) { /* sans effet */ }
 
-  // Les repas dépendent du créneau (data-creneaux de chaque case) : petit déjeuner et apéro sont trop courts pour cuisiner.
+  // Les repas dépendent du créneau (data-creneaux de chaque case) : petit déjeuner et apéro sont trop courts pour griller (le matin, seuls pancakes et pain perdu se cuisent).
   // Même règle dans la balade en 3D (js/balade-3d/offre.js).
   const SANS_CUISSON = ['petit-dej', 'apres-midi'];
   let formuleFiltree = null;
@@ -79,6 +79,8 @@
     const froid = SANS_CUISSON.includes(formule);
     el('bf-repas-note').textContent = (retires.length ? `${retires.join(' et ')} : retiré, car non proposé sur ce créneau. ` : '') + (!formule
       ? 'Choisissez d\'abord votre formule : les repas proposés dépendent du créneau.'
+      : formule === 'petit-dej'
+        ? 'Créneau court : pas de grillades. Les pancakes et le pain perdu se cuisent à bord, le reste est prêt à déguster.'
       : froid
         ? 'Créneau trop court pour cuisiner à bord : repas sans cuisson uniquement. La cuisson est possible au déjeuner, en soirée, en demi-journée et en journée.'
         : 'Cuisson possible sur ce créneau : apportez vos grillades ou choisissez un repas à griller ci-dessous.');

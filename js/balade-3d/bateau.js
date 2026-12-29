@@ -69,6 +69,11 @@ function couvert(sens, menu) {
   const bouteille = (a, coul) => { const [x, z] = autour(.62, a); m.coque([[.9, .045, .045, x, z], [1.06, .045, .045, x, z], [1.13, .016, .016, x, z], [1.2, .016, .016, x, z]], teinte(coul), 12); };
   const pain = a => { const [x, , z] = planche(a); for (let k = 0; k < 4; k++) m.boule(x - .1 + k * .066, .955, z + (al() - .5) * .04, .032, .03, .1, fonce(BAGUETTE, .9 + al() * .2)); };
 
+  const magret = (x, y, z, k = 1) => { m.boule(x, y + .012 * k, z, .036 * k, .016 * k, .07 * k, teinte('#7a3a2a'), 12, 6); m.boule(x, y + .02 * k, z, .032 * k, .014 * k, .064 * k, teinte('#c98a4a'), 12, 5); };
+  const tranche = (x, y, z, k = 1) => { m.boite(x, y, z, .08 * k, .022 * k, .07 * k, fonce(teinte('#c98a3e'), .9 + al() * .2)); m.boite(x, y + .021 * k, z, .066 * k, .003, .056 * k, teinte('#e0ab5c')); };
+  const crevette = (x, y, z, cap, k = 1) => { for (let i = 0; i < 6; i++) { const a = cap + i * .5; m.boule(x + Math.cos(a) * .026 * k, y + .008, z + Math.sin(a) * .026 * k, (.012 - i * .0012) * k, .009 * k, (.012 - i * .0012) * k, teinte(i % 2 ? '#ee8a63' : '#f3a27e'), 6, 4); } };
+  const huitre = (x, y, z, k = 1) => { m.dome(x, y, z, .034 * k, .01, .026 * k, teinte('#8d8778'), 0, 9, 2); m.dome(x, y + .008, z, .025 * k, .005, .018 * k, teinte('#e9e4d6'), 0, 9, 2); };
+
   // une assiette et un verre par personne
   const ASSIETTE = {
     grillades: (x, z, s) => { m.boule(s[0], s[1], s[2], .045, .014, .02, teinte('#a5532c')); verdure(x, z, .09); },
@@ -78,6 +83,10 @@ function couvert(sens, menu) {
     burger: (x, z) => { burger(x - .015, .915, z, .058); for (let k = 0; k < 7; k++) m.boite(x + .055 + (al() - .5) * .04, .915 + k * .004, z + (al() - .5) * .07, .01, .01, .05, teinte('#e9b949')); },
     pizza: (x, z) => pizza(x, .915, z, .085),
     brunch: (x, z) => { oeuf(x - .03, .916, z + .02, .036); for (const s of [0, .022]) m.boite(x + .035 + s, .916, z - .01, .014, .008, .085, teinte(s ? '#a8432f' : '#c9684a')); m.boule(x - .03, .924, z - .045, .02, .015, .03, V[1], 8, 6); m.boule(x - .03, .933, z - .045, .009, .009, .012, teinte('#7a4a2a'), 6, 5); },
+    pancakes: (x, z) => { for (let k = 0; k < 2; k++) m.dome(x + k * .012, .915 + k * .013, z, .055, .013, .055, fonce(teinte('#dba052'), 1 - k * .06), 0, 16, 2); m.boite(x + .008, .94, z, .02, .01, .02, teinte('#f8e07a')); m.boule(x - .055, .922, z + .045, .012, .011, .012, teinte('#c8303a'), 6, 5); },
+    'pain-perdu': (x, z) => { tranche(x - .02, .915, z - .015); tranche(x + .015, .937, z + .01); m.boule(x + .05, .925, z + .045, .018, .016, .018, teinte('#fffaf0'), 8, 5); },
+    'sud-ouest': (x, z) => { for (let k = 0; k < 5; k++) { m.boule(x - .04 + k * .02, .924, z - .015, .008, .015, .03, teinte('#b5524a'), 8, 5); } for (let k = 0; k < 4; k++) m.boule(x - .035 + k * .024, .922, z + .045, .012, .01, .012, teinte('#e3b14e'), 6, 4); verdure(x + .05, z + .02, .05); },
+    mer: (x, z) => { huitre(x - .035, .915, z - .02); huitre(x + .03, .915, z - .035); crevette(x - .02, .915, z + .035, 1); crevette(x + .035, .915, z + .03, 3); },
   }[menu.id];
   for (let i = 0; i < 10; i++) {
     const a = place(i, sens), [x, , z] = polaire(.86, a, 0); m.dome(x, .9, z, .115, .014, .115, teinte('#fbfaf6'), 0, 18, 2); m.dome(x, .912, z, .08, .005, .08, teinte('#efece4'), 0, 16, 2); ASSIETTE(x, z, polaire(.86, a + sens * .06, .918));
@@ -87,7 +96,8 @@ function couvert(sens, menu) {
   }
 
   // au milieu de la table, à partager
-  if (menu.id === 'petit-dej') {
+  if (['petit-dej', 'pancakes', 'pain-perdu'].includes(menu.id)) {
+    if (menu.feu) { bol(2.75, '#fbfaf6', menu.id === 'pancakes' ? '#f3dca4' : '#f0cf7a', .7); bol(4.05, '#fbfaf6', [teinte('#c8303a'), teinte('#d8434a'), teinte('#4a4f8a')], .6); }
     for (const a of [.8, 3.4]) { const [x, y, z] = planche(a); for (let k = 0; k < 5; k++) croissant(x - .12 + k * .06, y + (k % 2) * .02, z + (k % 2 - .5) * .07, al() * 6.28); }
     { const [x, y, z] = planche(2.1); for (let k = 0; k < 6; k++) m.boite(x - .11 + (k % 3) * .1, y, z - .045 + (k > 2) * .09, .075, .035, .055, fonce(teinte('#b9742f'), .92 + al() * .16)); }
     bouteille(4.5, '#f2a53a'); bouteille(4.75, '#c8412f'); { const [x, z] = autour(.6, 5.5); m.coque([[.9, .06, .06, x, z], [1.12, .06, .06, x, z], [1.15, .035, .035, x, z]], fonce(INOX, .8), 14); m.dome(x, 1.15, z, .04, .03, .04, NOIR, 0, 12, 3); }
@@ -103,6 +113,12 @@ function couvert(sens, menu) {
     { const [x, , z] = planche(2.05, .3); m.tige([x, .925, z], [x, .99, z], .1, .1, teinte('#a8622d'), 20); m.dome(x, .99, z, .105, .02, .105, teinte('#fbf4e6'), 0, 20, 3); for (let k = 0; k < 8; k++) m.boule(x + Math.cos(k * .785) * .075, 1.008, z + Math.sin(k * .785) * .075, .011, .009, .011, teinte('#e8843a'), 6, 5); }      // gâteau
     { const [x, y, z] = planche(3.5, .38); for (let k = 0; k < 6; k++) m.boule(x - .13 + k * .036, y + .04, z, .014, .045, .055, fonce(teinte('#c9803a'), .92 + al() * .16), 8, 6); for (let k = 0; k < 3; k++) { m.boule(x + .12, y + .012, z - .06 + k * .06, .035, .02, .024, V[1], 10, 6); m.boule(x + .125, y + .026, z - .06 + k * .06, .012, .01, .012, teinte('#7a4a2a'), 6, 5); } }
     bol(4.3, '#fbfaf6', [teinte('#c8412f'), teinte('#f2a53a'), teinte('#4a4f8a')], .8); bouteille(4.9, '#f2a53a'); { const [x, z] = autour(.6, 5.5); m.coque([[.9, .06, .06, x, z], [1.12, .06, .06, x, z], [1.15, .035, .035, x, z]], fonce(INOX, .8), 14); m.dome(x, 1.15, z, .04, .03, .04, NOIR, 0, 12, 3); }
+  } else if (menu.id === 'sud-ouest') {
+    { const [x, y, z] = planche(.75, .38); for (let k = 0; k < 9; k++) m.boule(x - .14 + k * .034, y + .022, z, .011, .024, .055, teinte(k % 2 ? '#a8433c' : '#bd5a50'), 8, 5); }
+    { const [x, y, z] = planche(3.5, .38); m.boite(x - .08, y, z, .14, .055, .09, teinte('#e3b98a')); m.boite(x - .08, y + .055, z, .14, .006, .09, teinte('#f0d27a')); for (let k = 0; k < 4; k++) m.dome(x + .06 + (k % 2) * .075, y, z - .04 + (k > 1) * .08, .03, .02, .03, teinte('#f7efdc'), 0, 14, 3); }
+    pain(2.1); bol(2.75, '#f0e6d2', '#6d2f3a', .5); bol(4.3, '#8a6a45', V, .9); bouteille(5.4, '#6d1f2c');
+  } else if (menu.id === 'mer') {
+    pain(2.1); bol(.9, '#fbfaf6', '#f1e6c4', .45); bol(1.3, '#fbfaf6', '#b0486a', .4); bol(4.1, '#fbfaf6', [teinte('#f0d53c'), teinte('#f7e36a')], .6); pain(4.75); bouteille(5.5, '#dfe9b8');
   } else if (menu.id === 'pizza') {
     { const [x, y, z] = planche(.75, .4); pizza(x - .1, y, z, .085); pizza(x + .1, y, z, .085); } { const [x, y, z] = planche(3.5, .4); for (let k = 0; k < 6; k++) m.boule(x - .12 + (k % 3) * .07, y + .024, z - .035 + (k > 2) * .07, .032, .024, .032, teinte('#f3e3c4'), 10, 6); m.dome(x + .13, y, z, .06, .03, .06, teinte('#fbf6ea'), 0, 12, 3); }
     bol(2.1, '#f0e6d2', V); bol(4.3, '#f0e6d2', '#c8301f', .6); bol(4.8, '#8a6a45', [teinte('#fbeecb'), teinte('#f3e0b0')], .7); bouteille(5.5, '#e8a38f');
@@ -112,7 +128,18 @@ function couvert(sens, menu) {
   }
 
   // sur le grill
-  if (!menu.feu) { m.dome(0, .955, 0, .44, .25, .44, fonce(INOX, .62), 0, 32, 8); m.revolution([[.45, .95], [.455, .965], [.44, .985]], fonce(INOX, .9)); m.tige([.2, 1.16, -.07], [.2, 1.16, .07], .014, .014, NOIR, 8); }      // couvercle fermé
+  if (menu.id === 'mer') {      // grill fermé sous un grand plateau de glace, l'araignée de mer au milieu
+    m.dome(0, .955, 0, .46, .03, .46, fonce(INOX, .9), 0, 32, 2); m.dome(0, .975, 0, .42, .05, .42, teinte('#e8f3f6'), 0, 28, 4); for (let k = 0; k < 60; k++) { const a = al() * 6.28, q = .12 + al() * .28; m.boite(Math.cos(a) * q, 1.0 + (.4 - q) * .06, Math.sin(a) * q, .03, .02, .03, teinte(k % 3 ? '#f4fbfd' : '#d5e8ee')); }
+    const CRABE = teinte('#d2502e'); m.boule(0, 1.075, 0, .105, .055, .12, CRABE, 16, 10); for (let k = 0; k < 14; k++) { const a = al() * 6.28, q = al() * .08; m.boule(Math.cos(a) * q, 1.125 - q * .25, Math.sin(a) * q, .009, .012, .009, fonce(CRABE, 1.15), 5, 4); }
+    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const a = (k - 2) * .42, h = [s * .09 * Math.cos(a), 1.07, .1 * Math.sin(a)], g = [s * .22 * Math.cos(a), 1.16, .24 * Math.sin(a)], b = [s * .33 * Math.cos(a * 1.1), 1.03, .36 * Math.sin(a * 1.1)], e = k === 4 ? .017 : .011; m.tige(h, g, e, e, CRABE, 6); m.tige(g, b, e, e * .5, fonce(CRABE, .9), 6); }
+    for (let k = 0; k < 20; k++) { const [x, z] = autour(.385, k * .314); if (k % 4 === 0) huitre(x, 1.012, z, 1.2); else if (k % 4 === 2) { m.dome(x, 1.012, z, .026, .02, .026, teinte('#f0d53c'), 0, 10, 3); } else crevette(x, 1.014, z, k * 1.7, 1.25); }
+  } else if (!menu.feu) { m.dome(0, .955, 0, .44, .25, .44, fonce(INOX, .62), 0, 32, 8); m.revolution([[.45, .95], [.455, .965], [.44, .985]], fonce(INOX, .9)); m.tige([.2, 1.16, -.07], [.2, 1.16, .07], .014, .014, NOIR, 8); }      // couvercle fermé
+  else if (menu.id === 'pancakes' || menu.id === 'pain-perdu') {
+    m.dome(0, .955, 0, .4, .016, .4, teinte('#35373b'), 0, 32, 2);
+    for (let k = 0; k < 7; k++) { const [x, z] = k ? autour(.24, k * 1.047) : [0, 0]; if (menu.id === 'pancakes') { m.dome(x, .968, z, .085, .016, .085, fonce(teinte('#dba052'), .9 + al() * .2), 0, 20, 2); m.dome(x, .98, z, .07, .006, .07, fonce(teinte('#c98a3e'), .9 + al() * .2), 0, 18, 2); } else tranche(x, .968, z, 1.5); }
+  } else if (menu.id === 'sud-ouest') {
+    for (let k = 0; k < 5; k++) { const [x, z] = autour(.2, k * 1.257 + .3); magret(x, .965, z, 1.45); } for (let k = 0; k < 10; k++) { const [x, z] = autour(.35, k * .628); m.boule(x, .978, z, .024, .018, .024, fonce(teinte('#e3b14e'), .85 + al() * .25), 8, 5); }
+  }
   else if (menu.id === 'burger') for (let k = 0; k < 9; k++) { const [x, z] = k < 3 ? autour(.16, k * 2.09 + .5) : autour(.31, k * 1.047); m.dome(x, .962, z, .055, .024, .055, fonce(STEAK, .85 + al() * .3), 0, 14, 3); if (k % 2) m.dome(x, .984, z, .05, .008, .05, FROMAGE, 0, 5, 2); }
   else if (menu.id === 'brunch') {      // sur la plancha : œufs, bacon, pain perdu, pommes de terre
     m.dome(0, .955, 0, .4, .016, .4, teinte('#35373b'), 0, 32, 2); for (let k = 0; k < 4; k++) oeuf(.13 + (k % 2) * .125, .969, -.17 + (k > 1) * .125, .055);

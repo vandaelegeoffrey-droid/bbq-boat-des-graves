@@ -9,12 +9,18 @@
     'journee':    { nom: 'Journée',            debut: 9,    fin: 17,   prix: 390 },
   };
   const OPTIONS = {
-    'bopt-petit-dej': { nom: 'Petit déjeuner', prix: 12 },
-    'bopt-apero':     { nom: 'Plateau apéro', prix: 12 },
+    'bopt-petit-dej': { nom: 'Matin tranquille', prix: 12 },
+    'bopt-pancakes':  { nom: 'Matin pancakes', prix: 16 },
+    'bopt-pain-perdu': { nom: 'Matin pain perdu', prix: 18 },
+    'bopt-apero-graves': { nom: 'Apéro des Graves', prix: 14 },
+    // Ancienne offre, retirée du site le 29/12/2026 : gardée pour les demandes déjà reçues
+    'bopt-apero':     { nom: 'Plateau apéro (ancien)', prix: 12, ancien: true },
     'bopt-viande':    { nom: 'Plateau viande', prix: 20 },
-    'bopt-burger':    { nom: 'Menu hamburger', prix: 18 },
-    'bopt-pizza':     { nom: 'Menu pizza', prix: 16 },
-    'bopt-brunch':    { nom: 'Brunch', prix: 30 },
+    'bopt-burger':    { nom: 'Burger à bord', prix: 18 },
+    'bopt-pizza':     { nom: 'Pizza du lac', prix: 16 },
+    'bopt-brunch':    { nom: 'Brunch flottant', prix: 30 },
+    'bopt-sud-ouest': { nom: 'Grand Sud-Ouest', prix: 29 },
+    'bopt-mer':       { nom: 'Plateau de la mer', prix: 32 },
     'bopt-dessert':   { nom: 'Dessert', prix: 8 },
     'bopt-cafe':      { nom: 'Café (thermos 10 tasses)', prix: 15, forfait: true },
     'bopt-roses':     { nom: 'Pétales de rose', prix: 30, forfait: true },
@@ -563,7 +569,7 @@
     el('r-date').value = r.date || ''; el('r-formule').value = FORMULES[r.formule] ? r.formule : 'soiree';
     el('r-bateau').value = BATEAUX[r.bateau] || r.bateau === DEUX ? r.bateau : 'indifferent';
     el('r-nb').value = r.nb || 4;
-    el('r-options').querySelectorAll('input').forEach(c => { c.checked = (r.options || []).includes(c.value); });
+    el('r-options').querySelectorAll('input').forEach(c => { c.checked = (r.options || []).includes(c.value); c.closest('label').hidden = !!OPTIONS[c.value].ancien && !c.checked; });
     el('r-acompte').value = paye(r);
     el('r-note').value = r.noteInterne || '';
     choisir('r-moyen', r.moyenPaiement || '');
