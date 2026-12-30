@@ -149,7 +149,7 @@
       const prix = PartenairesRules.prixRemise(formule, pct);
       detail = `Remise de ${pct} % sur la location : ${PartenairesRules.fmtEuro(PRIX[formule])} → ${PartenairesRules.fmtEuro(prix)}.`;
     }
-    note.textContent = `Code « ${res.nom} » reconnu. ${detail} Preuve d'achat de 15 jours maximum chez ce partenaire obligatoire.`;
+    note.textContent = `Code « ${res.nom} » reconnu. ${detail} Preuve d'achat chez ce partenaire obligatoire, datant de 15 jours maximum avant votre sortie.`;
     note.style.color = 'var(--ok)';
   }
 
