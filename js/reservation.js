@@ -145,11 +145,14 @@
     const date = dateInput.value;
     let detail = 'Choisissez une date et une formule pour voir la remise.';
     if (date && formule) {
-      const pct = PartenairesRules.remisePct(date, formule);
+      const pct = PartenairesRules.remisePct(date, formule, res.type);
       const prix = PartenairesRules.prixRemise(formule, pct);
       detail = `Remise de ${pct} % sur la location : ${PartenairesRules.fmtEuro(PRIX[formule])} → ${PartenairesRules.fmtEuro(prix)}.`;
     }
-    note.textContent = `Code « ${res.nom} » reconnu. ${detail} Preuve d'achat chez ce partenaire obligatoire, datant de 15 jours maximum avant votre sortie.`;
+    const preuve = res.type === 'cse'
+      ? 'Justificatif de votre entreprise à présenter au plus tard à l\'arrivée.'
+      : 'Preuve d\'achat chez ce partenaire obligatoire, datant de 15 jours maximum avant votre sortie.';
+    note.textContent = `Code « ${res.nom} » reconnu. ${detail} ${preuve}`;
     note.style.color = 'var(--ok)';
   }
 
@@ -220,7 +223,7 @@
         message('Code partenaire non reconnu. Corrigez-le ou videz le champ.', 'erreur');
         return;
       }
-      const remisePct = verif.status === 'valid' ? PartenairesRules.remisePct(date, c.formule) || 0 : 0;
+      const remisePct = verif.status === 'valid' ? PartenairesRules.remisePct(date, c.formule, verif.type) || 0 : 0;
       const totalRemise = c.total - Math.round(c.base * remisePct) / 100;
       const ref = await db.collection('reservations').add({
         type: 'bateau', status: 'pending',

@@ -248,7 +248,7 @@
       const ca = resas.reduce((s, r) => s + prix(r), 0);
       return `<div class="ligne ligne--partenaire${p.actif === false ? ' ligne--inactif' : ''}">
         <span><strong>${esc(p.nom || p.code)}</strong><small>${esc(p.note || '')}</small></span>
-        <span><code>${esc(p.code)}</code><small>${p.actif === false ? 'Désactivé' : 'Actif'}</small></span>
+        <span><code>${esc(p.code)}</code><small>${p.type === 'cse' ? 'CSE' : 'Partenaire'} · ${p.actif === false ? 'Désactivé' : 'Actif'}</small></span>
         <span>${resas.length} réservation${resas.length > 1 ? 's' : ''}<small>${euro(ca)}</small></span>
         <span class="ligne__actions">
           <button class="b" data-p-copier="${esc(p.code)}" title="Copier le code">📋</button>
@@ -265,7 +265,7 @@
     if (!code || !nom) return;
     if (partenaires.some(p => p.code === code)) { toast('Ce code existe déjà'); return; }
     try {
-      await db.collection('partenaires').doc(code).set({ nom, code, actif: true, note: el('p-note').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await db.collection('partenaires').doc(code).set({ nom, code, type: el('p-type').value, actif: true, note: el('p-note').value.trim(), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
       el('p-form').reset();
       toast(`Partenaire ajouté : ${code}`);
     } catch (err) { toast('Ajout impossible : ' + err.message); }
@@ -507,7 +507,7 @@
     if (!p) return { code, pct: 0, texte: partenaires.length ? 'Code inconnu' : 'Vérification…' };
     if (p.actif === false) return { code, pct: 0, texte: `${p.nom} : code désactivé` };
     const date = el('r-date').value, formule = el('r-formule').value;
-    const pct = date ? PartenairesRules.remisePct(date, formule) || 0 : 0;
+    const pct = date ? PartenairesRules.remisePct(date, formule, p.type) || 0 : 0;
     return { code, pct, texte: date ? `${p.nom} : −${pct} %` : `${p.nom} (choisir une date)` };
   }
 

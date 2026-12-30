@@ -4,7 +4,8 @@
 //
 // Collection Firestore "partenaires" : un document par partenaire,
 // l'identifiant du document EST le code (ex. "CHATEAUXXX27").
-//   { nom, code, actif, note, createdAt }
+//   { nom, code, type, actif, note, createdAt }
+//   type : 'partenaire' (par défaut, clients d'un domaine) ou 'cse' (salariés)
 //
 // Règles Firestore à ajouter dans la console Firebase :
 //   match /partenaires/{code} {
@@ -50,18 +51,25 @@ const PartenairesRules = {
     return new Set([...fixed, plus(1), plus(39), plus(50)]); // lundi de Pâques, Ascension, lundi de Pentecôte
   },
 
-  // Pourcentage de remise pour une date "YYYY-MM-DD" et une formule.
-  // 15 % : week-end, jours fériés, vendredi soir (formules soirée), juillet-août.
-  // 25 % : lundi-vendredi, septembre à juin.
-  remisePct(dateStr, formule) {
+  // Remises en % selon le type de code.
+  // semaine : lundi-vendredi, septembre à juin.
+  // reduite : week-end, jours fériés, vendredi soir (formules soirée), juillet-août.
+  TAUX: {
+    partenaire: { semaine: 20, reduite: 10 },
+    cse: { semaine: 10, reduite: 5 },
+  },
+
+  // Pourcentage de remise pour une date "YYYY-MM-DD", une formule et un type de code.
+  remisePct(dateStr, formule, type) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return null;
+    const taux = type === 'cse' ? this.TAUX.cse : this.TAUX.partenaire;
     const [y, m, d] = dateStr.split('-').map(Number);
     const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = dimanche
-    if (m === 7 || m === 8) return 15;
-    if (dow === 0 || dow === 6) return 15;
-    if (this.holidays(y).has(dateStr)) return 15;
-    if (dow === 5 && this.FORMULES_SOIR.includes(formule)) return 15;
-    return 25;
+    if (m === 7 || m === 8) return taux.reduite;
+    if (dow === 0 || dow === 6) return taux.reduite;
+    if (this.holidays(y).has(dateStr)) return taux.reduite;
+    if (dow === 5 && this.FORMULES_SOIR.includes(formule)) return taux.reduite;
+    return taux.semaine;
   },
 
   prixRemise(formule, pct) {
@@ -75,7 +83,7 @@ const PartenairesRules = {
   },
 
   // Vérifie un code auprès de Firestore. Retourne :
-  //   { status: 'valid', nom }  | { status: 'invalid' } | { status: 'unknown' } (vérification impossible)
+  //   { status: 'valid', nom, type }  | { status: 'invalid' } | { status: 'unknown' } (vérification impossible)
   async check(code) {
     const c = this.normalize(code);
     if (!c) return { status: 'empty' };
@@ -85,7 +93,7 @@ const PartenairesRules = {
       if (!snap.exists) return { status: 'invalid' };
       const p = snap.data() || {};
       if (p.actif === false) return { status: 'invalid' };
-      return { status: 'valid', nom: p.nom || c };
+      return { status: 'valid', nom: p.nom || c, type: p.type === 'cse' ? 'cse' : 'partenaire' };
     } catch (err) {
       console.warn('[Partenaires] vérification impossible :', err.message);
       return { status: 'unknown' };
