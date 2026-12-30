@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261229b">
+  <link rel="stylesheet" href="css/style.css?v=20261230">
   <link rel="icon" type="image/png" href="images/logo-icone.png">
   <link rel="apple-touch-icon" href="images/logo-icone.png">
   <script type="application/ld+json">
@@ -867,23 +867,21 @@
             </div>
             <p class="repas-note repas-note--mention">Bouteilles remises fermées avant l'embarquement. Alcool interdit aux moins de 18 ans. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
           </div>
-          <div class="champ-2">
-            <div class="champ">
-              <label for="bf-occasion">Occasion</label>
-              <select id="bf-occasion">
-                <option value="">Aucune en particulier</option>
-                <option>Anniversaire</option><option>EVG / EVJF</option><option>Sortie d'entreprise</option><option>Repas en famille</option><option>Soirée entre amis</option><option>Sortie romantique</option><option>Autre</option>
-              </select>
-            </div>
-            <div class="champ">
-              <label for="bf-code">Code partenaire</label>
-              <input type="text" id="bf-code" autocomplete="off" placeholder="Facultatif">
-            </div>
+          <div class="champ">
+            <label for="bf-occasion">Occasion</label>
+            <select id="bf-occasion">
+              <option value="">Aucune en particulier</option>
+              <option>Anniversaire</option><option>EVG / EVJF</option><option>Sortie d'entreprise</option><option>Repas en famille</option><option>Soirée entre amis</option><option>Sortie romantique</option><option>Autre</option>
+            </select>
           </div>
           <div class="champ">
             <label for="bf-message">Demandes particulières</label>
             <textarea id="bf-message" rows="3" placeholder="Décoration, intolérances alimentaires, deuxième bateau…"></textarea>
           </div>
+          <details class="champ code-discret">
+            <summary>J'ai un code</summary>
+            <input type="text" id="bf-code" autocomplete="off" aria-label="Code partenaire">
+          </details>
           <button type="submit" class="btn btn--plein btn--bloc">Envoyer ma demande de pré-réservation</button>
           <a href="carte-cadeau.html" class="btn btn--contour btn--bloc resa__cadeau">🎁 Acheter une carte cadeau</a>
           <div id="bf-retour" role="status" aria-live="polite"></div>
