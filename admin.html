@@ -161,14 +161,15 @@
       </section>
       <section id="vue-partenaires" hidden>
         <form class="partenaire-form" id="p-form">
-          <h2>Ajouter un partenaire</h2>
-          <div class="trois">
+          <h2>Ajouter un partenaire ou un CSE</h2>
+          <div class="deux">
             <div><label for="p-nom">Nom du partenaire *</label><input id="p-nom" required placeholder="Château Exemple"></div>
             <div><label for="p-code">Code *</label><input id="p-code" required placeholder="CHATEAUEXEMPLE27" autocomplete="off"></div>
+            <div><label for="p-type">Type *</label><select id="p-type"><option value="partenaire">Partenaire (−20 % / −10 %)</option><option value="cse">CSE ou entreprise (−10 % / −5 %)</option></select></div>
             <div><label for="p-note">Note</label><input id="p-note" placeholder="Contact, conditions…"></div>
           </div>
           <button type="submit" class="b b--plein">Ajouter</button>
-          <small class="aide">Le code est mis en majuscules, sans espace ni accent. Remise automatique sur la location : −25 % du lundi au vendredi de septembre à juin, −15 % le week-end, les jours fériés, le vendredi soir et en juillet-août.</small>
+          <small class="aide">Le code est mis en majuscules, sans espace ni accent. Remise automatique sur la location : −20 % pour un partenaire et −10 % pour un CSE du lundi au vendredi de septembre à juin ; −10 % et −5 % le week-end, les jours fériés, le vendredi soir et en juillet-août.</small>
         </form>
         <div id="p-liste"></div>
       </section>
@@ -284,9 +285,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js?v=20261213"></script>
-  <script src="js/partenaires.js?v=20261213"></script>
+  <script src="js/partenaires.js?v=20261230"></script>
   <script src="js/stats.js?v=20261229b"></script>
   <script src="js/visites-stats.js?v=20261226b"></script>
-  <script src="js/admin.js?v=20261229c"></script>
+  <script src="js/admin.js?v=20261230"></script>
 </body>
 </html>
